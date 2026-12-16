@@ -968,3 +968,9 @@ html.big .ts-v{font-size:1.2rem}
 html.big .log-v{font-size:1.16rem}
 html.big .icon-x{width:48px;height:48px}
 html.big .today-list .log-item{padding:13px}
+/* 90일 기록지 — 지면 절약(글씨·여백 축소, 메모 2줄까지). 값은 표에 그대로 남는다 */
+.sheet.dense .rp-table th{padding:2.4px 3px;font-size:6.8px}
+.sheet.dense .rp-table td{padding:1.9px 3px;font-size:7.9px;line-height:1.26}
+.sheet.dense .rp-table td.note{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.sheet.dense .rp-table .bp{font-size:8.4px}
+.sheet.dense .rp-table .bp span{font-size:6px}

@@ -176,7 +176,7 @@ function safetyNote(kind, v) {
   if (kind === 'bp') {
     const { sys, dia } = v;
     if (sys >= 180 || dia >= 120) {
-      return '매우 높게 나왔어요. 5분 쉬었다가 다시 재어 보세요. 다시 재도 180/120 이상이면 증상이 없어도 의료진에게 연락하세요. 두통·가슴 통증·숨참·말이 어눌해지거나 한쪽 힘이 빠지면 바로 119에 연락하세요.';
+      return '매우 높게 나왔어요. 두통·가슴 통증·숨참·말이 어눌해지거나 한쪽 힘이 빠지면 다시 재지 말고 바로 119에 연락하세요. 그런 증상이 없으면 5분 쉬었다가 다시 재고, 그래도 180/120 이상이면 의료진에게 연락하세요.';
     }
     if (sys < 90 || dia < 60) {
       return '많이 낮게 나왔어요. 어지럽거나 힘이 빠지면 눕고, 증상이 계속되거나 정신이 흐려지면 의료진이나 119에 연락하세요.';
@@ -187,11 +187,14 @@ function safetyNote(kind, v) {
     return '';
   }
   if (kind === 'glucose') {
+    if (v >= 300) {
+      return '300 이상으로 매우 높아요. 물을 마시고 다시 재어 보세요. 300 이상이 계속되면 케톤 검사와 함께 의료진에게 알리세요. 메스꺼움·구토·복통·입에서 과일 냄새·숨이 가쁜 증상이 있으면 케톤산증일 수 있으니 바로 119에 연락하세요.';
+    }
     if (v >= 250) {
       return '매우 높게 나왔어요. 물을 마시고 다시 재어 보세요. 250 이상이 계속되면 의료진에게 알리세요. 메스꺼움·구토·복통·입에서 과일 냄새·숨이 가쁜 증상이 있으면 케톤산증일 수 있으니 바로 119에 연락하세요.';
     }
     if (v < 70) {
-      return '70 미만이면 저혈당일 수 있어요. 의식이 있고 삼킬 수 있으면 당분 15g(주스 반 컵·사탕 3~4개)을 먹고 15분 뒤 다시 재세요. 의식이 흐리거나 삼키기 어려우면 아무것도 먹이지 말고 바로 119에 연락하세요.';
+      return '70 미만이면 저혈당일 수 있어요. 의식이 있고 삼킬 수 있으면 당분 15g(주스 반 컵·사탕 3~4개)을 먹고 15분 뒤 다시 재세요. 15분 뒤에도 70 미만이면 당분 15g을 한 번 더 먹고 의료진에게 연락하세요. 의식이 흐리거나 삼키기 어려우면 아무것도 먹이지 말고 바로 119에 연락하세요.';
     }
     if (v <= 75) {
       return '낮은 편이에요. 떨림·식은땀·어지럼이 있으면 당분 15g을 먹고 15분 뒤 다시 재세요. 의식이 흐리거나 삼키기 어려우면 바로 119에 연락하세요.';
@@ -230,7 +233,7 @@ function statsBetween(from, to) {
   Object.keys(state.days).forEach(k => {
     const d = state.days[k];
     const t = parseKey(k).getTime();
-    if (t >= from && t <= to && (d.med.m || d.med.e)) medDays.add(k);
+    if (t >= from && t <= to && (d.med.m !== null || d.med.e !== null)) medDays.add(k);
   });
   return {
     logs, bp, gl, wt,
@@ -883,7 +886,8 @@ function renderReport() {
 
   const mk = (cont) => {
     const el = document.createElement('div');
-    el.className = 'sheet';
+    // 90일처럼 긴 기간은 지면을 아껴 쓰는 dense 표(글씨·여백 축소, 메모 2줄까지)
+    el.className = repPeriod > 30 ? 'sheet dense' : 'sheet';
     el.innerHTML = `
       <div class="rp-top">
         <div class="rp-brand"><span class="rp-mark">${reportMark('rpt')}</span>
@@ -1324,7 +1328,7 @@ function toastSave(rec) {
   toast(`${label} 기록했어요`, () => {
     if (!undo) return;
     const u = undo;
-    saveWith(() => {
+    const okUndo = saveWith(() => {
       if (u.type === 'add') state.logs = state.logs.filter(l => l.id !== u.id);
       else if (u.type === 'edit' && u.prev) {
         const i = state.logs.findIndex(l => l.id === u.id);
@@ -1333,7 +1337,7 @@ function toastSave(rec) {
     });
     undo = null;
     renderAll();
-    toast('되돌렸어요');
+    if (okUndo) toast('되돌렸어요');
   });
 }
 
@@ -1380,12 +1384,12 @@ function delLog(id) {
   if (!saveWith(() => { state.logs.splice(i, 1); })) return;
   renderAll();
   toast('기록을 지웠어요', () => {
-    saveWith(() => {
+    const okBack = saveWith(() => {
       state.logs.push(prev);
       state.logs.sort((a, b) => a.ts - b.ts);
     });
     renderAll();
-    toast('되살렸어요');
+    if (okBack) toast('되살렸어요');
   });
 }
 
@@ -1510,7 +1514,7 @@ function csvString() {
     let s = String(v == null ? '' : v);
     // 스프레드시트 수식 삽입(CSV injection) 방어: =,+,-,@,탭,CR으로 시작하면 앞에 ' 붙임
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [head.join(',')];
   const sorted = [...state.logs].sort((a, b) => a.ts - b.ts);
@@ -1568,20 +1572,24 @@ async function importJSON(text) {
   try { obj = JSON.parse(text); } catch (e) { toast('백업 파일을 읽을 수 없어요. JSON 파일인지 확인해 주세요.'); return; }
   const data = obj && obj.data ? obj.data : obj;
   const inc = sanitize(data);
+  // 남의 백업 파일에 담긴 '음성 입력 동의'를 가져오지 않는다 — 이 기기에서 직접 동의해야 한다
+  inc.settings.voiceConsent = false;
   if (!inc.logs.length && !Object.keys(inc.days).length) { toast('백업 파일에 기록이 없어요.'); return; }
-  // 다른 사람 수첩의 백업을 이 수첩에 섮지 않도록 이름·생년을 대조한다
+  // 다른 사람 수첩의 백업을 이 수첩에 섞지 않도록 이름·생년을 대조한다
   const myName = (state.profile.name || '').trim();
   const myBirth = (state.profile.birth || '').trim();
   const inName = (inc.profile.name || '').trim();
   const inBirth = (inc.profile.birth || '').trim();
-  const mismatch = (myName && inName && myName !== inName)
-    || (myBirth && inBirth && myBirth !== inBirth);
-  const who = (n, b) => `${n || '이름 없음'}${b ? ' · ' + b + '년' : ''}`;
+  // 한쪽이 비어 있어도 다른 쪽에 이름이 있으면 '같은 사람'이라고 볼 수 없다
+  const nameDiff = (myName || inName) ? myName !== inName : false;
+  const birthDiff = (myBirth || inBirth) ? myBirth !== inBirth : false;
+  const mismatch = nameDiff || birthDiff;
+  const who = (n, b) => `${esc(n || '이름 없음')}${b ? ' · ' + esc(b) + '년' : ''}`;
   const dlg = dialog({
     title: mismatch ? '다른 사람 기록일 수 있어요' : '백업을 불러올까요?',
     body: `<p>지금 수첩 <b>${who(myName, myBirth)}</b> · 백업 파일 <b>${who(inName, inBirth)}</b></p>
       <p style="margin-top:8px">지금 기록 <b>${state.logs.length}건</b> · 백업 파일 <b>${inc.logs.length}건</b></p>
-      ${mismatch ? `<p style="margin-top:10px;color:#B3261E"><b>이름이나 생년이 달라요.</b> 한 사람의 건강 기록을 병원에 내려면 섮으면 안 됩니다. 다른 사람 기록이면 <b>덮어쓰기</b>만 고르거나, 이 기기에서 따로 쓰세요. (섮기는 막았습니다)</p>`
+      ${mismatch ? `<p style="margin-top:10px;color:#B3261E"><b>이름이나 생년이 달라요(한쪽이 비어 있어도 섞지 않습니다).</b> 한 사람의 건강 기록을 병원에 내려면 섞으면 안 됩니다. 다른 사람 기록이면 <b>덮어쓰기</b>만 고르거나, 이 기기에서 따로 쓰세요. (섞기는 막았습니다)</p>`
         : `<p style="margin-top:8px"><b>합치기</b>는 두 기록을 모두 남기고, <b>덮어쓰기</b>는 지금 기록을 지우고 백업으로 바꿉니다.</p>`}`,
     actions: mismatch
       ? [{ label: '취소', kind: 'ghost', value: 'no' }, { label: '덮어쓰기', kind: 'danger', value: 'replace' }]
@@ -1719,15 +1727,17 @@ function initPWA() {
         let ready = false;
         try {
           // '몇 개 저장됨'이 아니라 '지금 쓰는 app.js 버전이 캐시에 있는지'로 판단한다
-          const tag = document.querySelector('script[src*="assets/app.js"]');
-          const want = tag ? new URL(tag.getAttribute('src'), location.href).href : '';
+          const want = [document.querySelector('link[href*="assets/app.css"]'),
+            document.querySelector('script[src*="assets/app.js"]')]
+            .filter(Boolean).map(el => new URL(el.getAttribute('href') || el.getAttribute('src'), location.href).href);
+          want.push(new URL('index.html', location.href).href);
           const names = await caches.keys();
           const mine = names.filter(n => n.startsWith('vitals-gauge'));
           for (const n of mine) {
             const c = await caches.open(n);
             const keys = await c.keys();
             if (!keys.length) continue;
-            if (!want || keys.some(r => r.url === want)) { ready = true; break; }
+            if (!want.length || want.every(w => keys.some(r => r.url === w))) { ready = true; break; }
           }
         } catch (e) { ready = false; }
         if (swEl) {
@@ -1945,6 +1955,9 @@ function bind() {
 
   // 이름/생년
   let nameGuard = null;
+  ['#setName', '#repName'].forEach(sel => {
+    if ($(sel)) $(sel).addEventListener('focus', () => { nameGuard = state.profile.name || ''; });
+  });
   const syncProfileInputs = (key, skip) => {
     $$(key === 'name' ? '#setName,#repName' : '#setBirth,#repBirth')
       .forEach(x => { if (x !== skip) x.value = state.profile[key]; });
@@ -1958,19 +1971,19 @@ function bind() {
       syncProfileInputs(key, e.target);
     });
     $(sel).addEventListener('change', async e => {
-      if (key !== 'name' || nameGuard === null) return;
-      const before = nameGuard;
-      nameGuard = null;
+      if (key !== 'name') return;
+      const before = nameGuard === null ? (state.profile.name || '') : nameGuard;
       const after = state.profile.name || '';
-      if (before && after && before !== after && state.logs.length) {
+      nameGuard = null;
+      if (before !== after && state.logs.length) {
         const yes = await confirmDialog('이름을 바꿀까요?',
           `<p>지금까지 쌓인 기록 <b>${state.logs.length}건</b>도 새 이름으로 함께 계산돼요.</p>
            <p style="margin-top:8px">다른 사람 기록이라면 이름을 바꾸지 말고, 이 기기나 브라우저를 따로 써 주세요.</p>`,
           '바꾸기', 'primary');
         if (!yes) {
-          saveWith(() => { state.profile.name = before; });
+          const okBack = saveWith(() => { state.profile.name = before; });
           syncProfileInputs('name', null);
-          toast('이름을 그대로 두었어요');
+          if (okBack) toast('이름을 그대로 두었어요');
         }
       }
     });
@@ -2023,11 +2036,8 @@ function bind() {
       `<p>이 기기에 저장된 기록 <b>${state.logs.length}건</b>과 복약·메모가 모두 사라집니다. 되돌릴 수 없어요.</p>
        <p style="margin-top:8px">먼저 <b>JSON 백업</b>을 받아 두시길 권해요.</p>`, '모두 지우기');
     if (!yes) return;
-    state.logs = []; state.days = {};
-    if (!persist()) {
-      toast(SAVE_FAIL, null, 6500);
-      return;
-    }
+    const okWipe = saveWith(() => { state.logs = []; state.days = {}; });
+    if (!okWipe) return;
     renderAll(); renderSettings();
     toast('모든 기록을 지웠어요');
   });
