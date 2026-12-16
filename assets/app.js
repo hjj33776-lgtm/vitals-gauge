@@ -188,10 +188,13 @@ function safetyNote(kind, v) {
   }
   if (kind === 'glucose') {
     if (v >= 300) {
-      return '300 이상으로 매우 높아요. 물을 마시고 다시 재어 보세요. 300 이상이 계속되면 케톤 검사와 함께 의료진에게 알리세요. 메스꺼움·구토·복통·입에서 과일 냄새·숨이 가쁜 증상이 있으면 케톤산증일 수 있으니 바로 119에 연락하세요.';
+      return '300 이상으로 매우 높아요. 물을 마시고 다시 재어 보세요. 300 이상이 계속되면 응급실 방문 또는 119에 연락하세요(케톤 검사 필요). 메스꺼움·구토·복통·입에서 과일 냄새·숨이 가쁜 증상이 있으면 바로 119입니다.';
     }
     if (v >= 250) {
-      return '매우 높게 나왔어요. 물을 마시고 다시 재어 보세요. 250 이상이 계속되면 의료진에게 알리세요. 메스꺼움·구토·복통·입에서 과일 냄새·숨이 가쁜 증상이 있으면 케톤산증일 수 있으니 바로 119에 연락하세요.';
+      const dm = state.settings.glucoseRef === 'diabetes'
+        ? ' 당뇨 관리 중이면 250 이상에서도 케톤 검사가 필요할 수 있어요.' : '';
+      return '매우 높게 나왔어요. 물을 마시고 다시 재어 보세요. 250 이상이 계속되면 의료진에게 알리세요.' + dm
+        + ' 메스꺼움·구토·복통·입에서 과일 냄새·숨이 가쁜 증상이 있으면 케톤산증일 수 있으니 바로 119에 연락하세요.';
     }
     if (v < 70) {
       return '70 미만이면 저혈당일 수 있어요. 의식이 있고 삼킬 수 있으면 당분 15g(주스 반 컵·사탕 3~4개)을 먹고 15분 뒤 다시 재세요. 15분 뒤에도 70 미만이면 당분 15g을 한 번 더 먹고 의료진에게 연락하세요. 의식이 흐리거나 삼키기 어려우면 아무것도 먹이지 말고 바로 119에 연락하세요.';
@@ -1091,7 +1094,7 @@ function renderReport() {
       </div>
     </div>
     <div class="rp-disc"><b>이 기록지에 대해</b> — 건강계기판은 병원 진료를 대신하지 않는 <b>자가 기록·관리 보조 도구</b>입니다. 진단·처방·치료를 하지 않으며 어떤 수치도 병명으로 판정하지 않습니다. 참고 범위는 학회가 공개한 일반 기준을 옮긴 것이고, 개인의 목표 수치와 판단은 담당 의료진과 상담하세요. 이 기록은 기록자의 기기에서 직접 출력되었습니다.</div>
-    <div class="rp-src">출처 · 대한고혈압학회 2026년 제6판 고혈압 진료지침 · 대한당뇨병학회 2025 당뇨병 진료지침 · 질병관리청 국가건강정보포털 (확인 2026-12-16) · ${tableDays === repPeriod ? `표·평균·그래프 모두 ${repPeriod}일 기준` : `표는 최근 ${tableDays}일, 평균·그래프는 ${repPeriod}일 기준`}</div>`;
+    <div class="rp-src">출처 · 대한고혈압학회 2026년 제6판 고혈압 진료지침 · 대한당뇨병학회 2025 당뇨병 진료지침 · 질병관리청 국가건강정보포털 (확인 2026-12-16) · ${tableDays === repPeriod ? `표·평균·그래프 모두 ${repPeriod}일 기준` : `표는 최근 ${tableDays}일, 평균·그래프는 ${repPeriod}일 기준`}${repPeriod > 30 ? ' · 지면을 위해 특이사항은 1줄로 줄였습니다(전체 내용은 CSV로 내려받으세요)' : ''}</div>`;
   addTo(sheet, refBlock);
   if (overflow() && filled.length) {
     sheet.removeChild(refBlock);
@@ -1311,6 +1314,7 @@ function saveWeight() {
 function commit(rec, errSel) {
   setErr(errSel, '');
   const before = JSON.parse(JSON.stringify({ logs: state.logs, days: state.days }));
+  const wasEditing = editingId;
   if (editingId) {
     const i = state.logs.findIndex(l => l.id === editingId);
     const prev = i >= 0 ? { ...state.logs[i] } : null;
@@ -1325,12 +1329,13 @@ function commit(rec, errSel) {
     undo = { type: 'add', id: rec.id };
   }
   if (!persist()) {
-    // 저장 실패 → 화면 상태를 되돌리고 입력값을 남긴다
+    // 저장 실패 → 화면 상태를 되돌리고 입력값을 남긴다.
+    // 수정 중이었다면 editingId를 유지해, 다시 저장할 때 같은 기록을 고치도록 한다(중복 생성 방지).
     state.logs = before.logs;
     state.days = before.days;
     undo = null;
-    editingId = null;
-    exitEditMode();
+    editingId = wasEditing;   // 수정 중이던 기록을 그대로 다시 고칠 수 있게 유지
+    exitEditMode(!!wasEditing);
     renderAll();
     setErr(errSel, '저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있어요. 설정에서 JSON 백업 후 오래된 기록을 정리해 주세요.');
     toast('저장하지 못했어요. 기록은 그대로 남아 있어요.', null, 6000);
@@ -1389,10 +1394,10 @@ function editLog(id) {
   updateBadges();
   setTimeout(() => (l.kind === 'bp' ? $('#inSys') : l.kind === 'glucose' ? $('#inGlucose') : $('#inWeight'))?.focus(), 320);
 }
-function exitEditMode() {
-  editingId = null;
-  $('#editHint').hidden = true;
-  $$('.save-row .btn.primary').forEach(b => { if (b.dataset.label) b.textContent = b.dataset.label; });
+function exitEditMode(keepEdit) {
+  if (!keepEdit) editingId = null;
+  $('#editHint').hidden = !keepEdit;
+  if (!keepEdit) $$('.save-row .btn.primary').forEach(b => { if (b.dataset.label) b.textContent = b.dataset.label; });
   setErr('#bpErr', ''); setErr('#gluErr', ''); setErr('#wtErr', '');
   bad('#inSys', false); bad('#inDia', false); bad('#inGlucose', false); bad('#inWeight', false);
 }
@@ -1982,28 +1987,35 @@ function bind() {
       .forEach(x => { if (x !== skip) x.value = state.profile[key]; });
     if (currentView === 'report') renderReport();
   };
+  // 입력 중에는 메모리에만 반영하고, 저장은 확인(change) 뒤에 한다 — 확인 전 저장으로 우회되지 않게
   [['#setName', 'name'], ['#setBirth', 'birth'], ['#repName', 'name'], ['#repBirth', 'birth']].forEach(([sel, key]) => {
     $(sel).addEventListener('input', e => {
-      if (key === 'name' && nameGuard === null) nameGuard = state.profile.name || '';
-      const v = e.target.value.slice(0, key === 'birth' ? 4 : 20);
-      if (!saveWith(() => { state.profile[key] = v; })) { syncProfileInputs(key, null); return; }
+      state.profile[key] = e.target.value.slice(0, key === 'birth' ? 4 : 20);
       syncProfileInputs(key, e.target);
     });
-    $(sel).addEventListener('change', async e => {
-      if (key !== 'name') return;
+    $(sel).addEventListener('change', async () => {
+      const after = state.profile[key] || '';
+      if (key === 'birth') {
+        if (!saveWith(() => { })) syncProfileInputs('birth', null);
+        return;
+      }
       const before = nameGuard === null ? (state.profile.name || '') : nameGuard;
-      const after = state.profile.name || '';
       nameGuard = null;
-      if (before !== after && state.logs.length) {
-        const yes = await confirmDialog('이름을 바꿀까요?',
-          `<p>지금까지 쌓인 기록 <b>${state.logs.length}건</b>도 새 이름으로 함께 계산돼요.</p>
-           <p style="margin-top:8px">다른 사람 기록이라면 이름을 바꾸지 말고, 이 기기나 브라우저를 따로 써 주세요.</p>`,
-          '바꾸기', 'primary');
-        if (!yes) {
-          const okBack = saveWith(() => { state.profile.name = before; });
-          syncProfileInputs('name', null);
-          if (okBack) toast('이름을 그대로 두었어요');
-        }
+      if (before === after) { saveWith(() => { }); return; }
+      if (!state.logs.length) {
+        if (!saveWith(() => { })) syncProfileInputs('name', null);
+        return;
+      }
+      const yes = await confirmDialog('이름을 바꿀까요?',
+        `<p>지금까지 쌓인 기록 <b>${state.logs.length}건</b>도 새 이름으로 함께 계산돼요.</p>
+         <p style="margin-top:8px">다른 사람 기록이라면 이름을 바꾸지 말고, 이 기기나 브라우저를 따로 써 주세요.</p>`,
+        '바꾸기', 'primary');
+      if (yes) {
+        if (!saveWith(() => { })) syncProfileInputs('name', null);
+      } else {
+        state.profile.name = before;
+        syncProfileInputs('name', null);
+        toast('이름을 그대로 두었어요');
       }
     });
   });
@@ -2132,7 +2144,7 @@ function boot() {
     setState(s) { state = sanitize(s); persist(); applySettings(); renderAll(); },
     add(log) { state.logs.push(log); state.logs.sort((a, b) => a.ts - b.ts); persist(); renderAll(); },
     renderReport, fitSheets, reportData,
-    sanitize, importJSON, csvString,
+    sanitize, importJSON, csvString, editLog, delLog,
     bpDays(n) {
       const to = Date.now();
       const from = startOfDay(new Date(to - (n - 1) * DAY)).getTime();
