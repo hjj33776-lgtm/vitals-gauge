@@ -34,7 +34,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="assets/app.css?v=20261216v13">
+<link rel="stylesheet" href="assets/app.css?v=20261216v14">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"건강계기판","alternateName":"Vitals Gauge","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":"ko","url":"https://vitals.pickteller.com/","description":"혈압·혈당·체중을 기기에만 저장하고 7·30·90일 평균과 병원 제출용 A4 기록지를 만드는 무료 기록 도구. 진단·처방·치료를 하지 않습니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["5초 원터치 기록","음성 숫자 입력","큰 글씨 모드","7·30·90일 평균과 추이 그래프","병원 제출용 A4 기록지 인쇄·PDF","JSON 백업·CSV 내보내기","오프라인 사용(PWA)"]}
 </script>
@@ -351,7 +351,7 @@
             <button class="link" type="button" data-go="trend">추이 보기 →</button>
           </div>
           <div id="todayList" class="tl-body"><!-- items --></div>
-          <button class="link history-toggle" type="button" id="historyToggle" aria-expanded="false" aria-controls="historyBox">지난 기록 보기 (최근 30일)</button>
+          <button class="link history-toggle" type="button" id="historyToggle" aria-expanded="false" aria-controls="historyBox">지난 기록 보기 (최근 90일)</button>
           <div id="historyBox" class="tl-body history" hidden></div>
         </section>
 
@@ -433,7 +433,7 @@
         <div>
           <p class="eyebrow">병원에 가져갈 종이</p>
           <h1 class="h1-sub">진료실에서 바로<br>보여 드릴 기록지</h1>
-          <p class="lede sm">A4 두 장 안에 요약·그래프·일별 표를 담았어요. 인쇄 대화상자에서 ‘PDF로 저장’을 고르면 파일이 됩니다.</p>
+          <p class="lede sm">A4 두세 장에 요약·그래프·일별 표를 담았어요. 인쇄 대화상자에서 ‘PDF로 저장’을 고르면 파일이 됩니다.</p>
         </div>
         <div class="mascot-side" id="reportMascot" aria-hidden="true"></div>
       </div>
@@ -465,7 +465,7 @@
             <ul>
               <li>기간 요약 — 아침·저녁·전체 평균, 맥박, 공복·식후 평균, 체중 변화</li>
               <li>추이 그래프 두 장 — 혈압, 혈당</li>
-              <li>일별 표 — 날짜·아침·낮·저녁 혈압, 공복·식후 혈당, 체중, 복약, 특이사항 (90일은 최근 30일까지)</li>
+              <li>일별 표 — 날짜·아침·낮·저녁 혈압, 공복·식후 혈당, 체중, 복약, 특이사항 (기간 전체)</li>
               <li>참고 범위와 출처, 이 도구의 한계</li>
             </ul>
           </div>
@@ -699,6 +699,6 @@
 </dialog>
 
 <noscript><p style="padding:24px;text-align:center">기록을 하려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
-<script src="assets/app.js?v=20261216v13" defer></script>
+<script src="assets/app.js?v=20261216v14" defer></script>
 </body>
 </html>

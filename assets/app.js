@@ -77,6 +77,7 @@ function sanitize(p) {
     if (['auto', 'light', 'dark'].includes(st.theme)) s.settings.theme = st.theme;
     s.settings.big = !!st.big;
     s.settings.voice = st.voice !== false;
+    s.settings.voiceConsent = st.voiceConsent === true;
     if (['general', 'diabetes'].includes(st.glucoseRef)) s.settings.glucoseRef = st.glucoseRef;
   }
   if (p.profile && typeof p.profile === 'object') {
@@ -106,6 +107,9 @@ function sanitize(p) {
             ? (l.value >= 20 && l.value <= 700)
             : (l.value >= 20 && l.value <= 300)))
       .sort((a, b) => a.ts - b.ts);
+    // 같은 ID가 두 번 들어오면(백업 합치기·중복 내보내기) 한 건만 남긴다
+    const seenIds = new Set();
+    s.logs = s.logs.filter(l => (seenIds.has(l.id) ? false : (seenIds.add(l.id), true)));
   }
   if (p.days && typeof p.days === 'object') {
     Object.keys(p.days).forEach(k => {
@@ -130,6 +134,18 @@ function persist() {
     storageOK = false;
     return false;
   }
+}
+const SAVE_FAIL = '저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있어요. 설정에서 JSON 백업 후 오래된 기록을 정리해 주세요.';
+const snapState = () => JSON.stringify(state);
+/** 저장 실패 시 화면 상태를 되돌리고 실패를 알린다(성공 여부 반환). */
+function saveWith(mutate, failMsg = SAVE_FAIL) {
+  const snap = snapState();
+  mutate();
+  if (persist()) return true;
+  state = JSON.parse(snap);
+  if (typeof renderAll === 'function') renderAll();
+  toast(failMsg, null, 6500);
+  return false;
 }
 
 /* ── 3. 계산 ─────────────────────────────────────────────── */
@@ -160,16 +176,26 @@ function safetyNote(kind, v) {
   if (kind === 'bp') {
     const { sys, dia } = v;
     if (sys >= 180 || dia >= 120) {
-      return '매우 높게 나왔어요. 5분 쉬었다가 다시 재어 보고, 두통·가슴 통증·숨참·말이 어눌해지면 바로 119에 연락하세요.';
+      return '매우 높게 나왔어요. 5분 쉬었다가 다시 재어 보세요. 다시 재도 180/120 이상이면 증상이 없어도 의료진에게 연락하세요. 두통·가슴 통증·숨참·말이 어눌해지거나 한쪽 힘이 빠지면 바로 119에 연락하세요.';
     }
     if (sys < 90 || dia < 60) {
-      return '많이 낮게 나왔어요. 어지럽거나 힘이 빠지면 눕고, 증상이 계속되면 의료진이나 119에 연락하세요.';
+      return '많이 낮게 나왔어요. 어지럽거나 힘이 빠지면 눕고, 증상이 계속되거나 정신이 흐려지면 의료진이나 119에 연락하세요.';
+    }
+    if (sys <= 92 || dia <= 62) {
+      return '낮은 경계예요(90/60 이 참고선). 어지럽거나 식은땀·힘이 빠지면 눕고, 증상이 있으면 의료진과 상담하세요.';
     }
     return '';
   }
   if (kind === 'glucose') {
-    if (v >= 250) return '매우 높게 나왔어요. 물을 마시고 다시 재어 보세요. 250 이상이 계속되면 의료진에게 알리세요.';
-    if (v < 70) return '70 미만이면 저혈당일 수 있어요. 학회 안내는 당분 15g을 먹고 15분 뒤 다시 재는 것입니다. 의식이 흐리면 119에 연락하세요.';
+    if (v >= 250) {
+      return '매우 높게 나왔어요. 물을 마시고 다시 재어 보세요. 250 이상이 계속되면 의료진에게 알리세요. 메스꺼움·구토·복통·입에서 과일 냄새·숨이 가쁜 증상이 있으면 케톤산증일 수 있으니 바로 119에 연락하세요.';
+    }
+    if (v < 70) {
+      return '70 미만이면 저혈당일 수 있어요. 의식이 있고 삼킬 수 있으면 당분 15g(주스 반 컵·사탕 3~4개)을 먹고 15분 뒤 다시 재세요. 의식이 흐리거나 삼키기 어려우면 아무것도 먹이지 말고 바로 119에 연락하세요.';
+    }
+    if (v <= 75) {
+      return '낮은 편이에요. 떨림·식은땀·어지럼이 있으면 당분 15g을 먹고 15분 뒤 다시 재세요. 의식이 흐리거나 삼키기 어려우면 바로 119에 연락하세요.';
+    }
     return '';
   }
   return '';
@@ -544,11 +570,11 @@ function renderHistory() {
   const box = $('#historyBox');
   if (!box || box.hidden) return;
   const today = dkey(new Date());
-  const from = Date.now() - 30 * DAY;
+  const from = Date.now() - 90 * DAY;
   const logs = state.logs.filter(l => dkey(new Date(l.ts)) !== today && l.ts >= from)
     .sort((a, b) => b.ts - a.ts);
   if (!logs.length) {
-    box.innerHTML = '<div class="tl-empty"><p>최근 30일 안에 지난 기록이 없어요.</p></div>';
+    box.innerHTML = '<div class="tl-empty"><p>최근 90일 안에 지난 기록이 없어요.</p></div>';
     return;
   }
   box.innerHTML = logs.map(l => {
@@ -804,7 +830,7 @@ function reportData() {
   const to = now.getTime();
   const from = startOfDay(new Date(to - (repPeriod - 1) * DAY)).getTime();
   const st = statsBetween(from, to);
-  const tableDays = Math.min(repPeriod, 30);
+  const tableDays = repPeriod;
   const tableFrom = startOfDay(new Date(to - (tableDays - 1) * DAY)).getTime();
   const rows = [];
   for (let i = 0; i < tableDays; i++) {
@@ -1060,7 +1086,7 @@ function renderReport() {
       </div>
     </div>
     <div class="rp-disc"><b>이 기록지에 대해</b> — 건강계기판은 병원 진료를 대신하지 않는 <b>자가 기록·관리 보조 도구</b>입니다. 진단·처방·치료를 하지 않으며 어떤 수치도 병명으로 판정하지 않습니다. 참고 범위는 학회가 공개한 일반 기준을 옮긴 것이고, 개인의 목표 수치와 판단은 담당 의료진과 상담하세요. 이 기록은 기록자의 기기에서 직접 출력되었습니다.</div>
-    <div class="rp-src">출처 · 대한고혈압학회 2026년 제6판 고혈압 진료지침 · 대한당뇨병학회 2025 당뇨병 진료지침 · 질병관리청 국가건강정보포털 (확인 2026-12-16) · 표는 최근 ${tableDays}일, 평균·그래프는 ${repPeriod}일 기준</div>`;
+    <div class="rp-src">출처 · 대한고혈압학회 2026년 제6판 고혈압 진료지침 · 대한당뇨병학회 2025 당뇨병 진료지침 · 질병관리청 국가건강정보포털 (확인 2026-12-16) · ${tableDays === repPeriod ? `표·평균·그래프 모두 ${repPeriod}일 기준` : `표는 최근 ${tableDays}일, 평균·그래프는 ${repPeriod}일 기준`}</div>`;
   addTo(sheet, refBlock);
   if (overflow() && filled.length) {
     sheet.removeChild(refBlock);
@@ -1297,13 +1323,15 @@ function toastSave(rec) {
       : `체중 ${num1(rec.value)}kg`;
   toast(`${label} 기록했어요`, () => {
     if (!undo) return;
-    if (undo.type === 'add') state.logs = state.logs.filter(l => l.id !== undo.id);
-    else if (undo.type === 'edit' && undo.prev) {
-      const i = state.logs.findIndex(l => l.id === undo.id);
-      if (i >= 0) state.logs[i] = undo.prev;
-    }
+    const u = undo;
+    saveWith(() => {
+      if (u.type === 'add') state.logs = state.logs.filter(l => l.id !== u.id);
+      else if (u.type === 'edit' && u.prev) {
+        const i = state.logs.findIndex(l => l.id === u.id);
+        if (i >= 0) state.logs[i] = u.prev;
+      }
+    });
     undo = null;
-    persist();
     renderAll();
     toast('되돌렸어요');
   });
@@ -1349,12 +1377,14 @@ function delLog(id) {
   const i = state.logs.findIndex(l => l.id === id);
   if (i < 0) return;
   const prev = state.logs[i];
-  state.logs.splice(i, 1);
-  persist(); renderAll();
+  if (!saveWith(() => { state.logs.splice(i, 1); })) return;
+  renderAll();
   toast('기록을 지웠어요', () => {
-    state.logs.push(prev);
-    state.logs.sort((a, b) => a.ts - b.ts);
-    persist(); renderAll();
+    saveWith(() => {
+      state.logs.push(prev);
+      state.logs.sort((a, b) => a.ts - b.ts);
+    });
+    renderAll();
     toast('되살렸어요');
   });
 }
@@ -1477,7 +1507,9 @@ function confirmDialog(title, body, okLabel = '확인', kind = 'danger') {
 function csvString() {
   const head = ['날짜', '시각', '종류', '수축기', '이완기', '맥박', '혈당', '혈당시점', '체중(kg)', '복약(아침)', '복약(저녁)', '컨디션', '특이사항'];
   const q = v => {
-    const s = String(v == null ? '' : v);
+    let s = String(v == null ? '' : v);
+    // 스프레드시트 수식 삽입(CSV injection) 방어: =,+,-,@,탭,CR으로 시작하면 앞에 ' 붙임
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [head.join(',')];
@@ -1491,7 +1523,8 @@ function csvString() {
       l.kind === 'bp' ? l.sys : '', l.kind === 'bp' ? l.dia : '', l.kind === 'bp' ? (l.pulse || '') : '',
       l.kind === 'glucose' ? l.value : '', l.kind === 'glucose' ? (l.when === 'post' ? '식후2시간' : '공복') : '',
       l.kind === 'weight' ? num1(l.value) : '',
-      day.med && day.med.m ? 'O' : '', day.med && day.med.e ? 'O' : '',
+      day.med && day.med.m === true ? 'O' : day.med && day.med.m === false ? 'X' : '',
+      day.med && day.med.e === true ? 'O' : day.med && day.med.e === false ? 'X' : '',
       day.mood || '', day.note || l.note || ''
     ].map(q).join(','));
   });
@@ -1536,18 +1569,31 @@ async function importJSON(text) {
   const data = obj && obj.data ? obj.data : obj;
   const inc = sanitize(data);
   if (!inc.logs.length && !Object.keys(inc.days).length) { toast('백업 파일에 기록이 없어요.'); return; }
+  // 다른 사람 수첩의 백업을 이 수첩에 섮지 않도록 이름·생년을 대조한다
+  const myName = (state.profile.name || '').trim();
+  const myBirth = (state.profile.birth || '').trim();
+  const inName = (inc.profile.name || '').trim();
+  const inBirth = (inc.profile.birth || '').trim();
+  const mismatch = (myName && inName && myName !== inName)
+    || (myBirth && inBirth && myBirth !== inBirth);
+  const who = (n, b) => `${n || '이름 없음'}${b ? ' · ' + b + '년' : ''}`;
   const dlg = dialog({
-    title: '백업을 불러올까요?',
-    body: `<p>지금 기록 <b>${state.logs.length}건</b> · 백업 파일 <b>${inc.logs.length}건</b></p>
-      <p style="margin-top:8px"><b>합치기</b>는 두 기록을 모두 남기고, <b>덮어쓰기</b>는 지금 기록을 지우고 백업으로 바꿉니다.</p>`,
-    actions: [
-      { label: '취소', kind: 'ghost', value: 'no' },
-      { label: '덮어쓰기', kind: 'danger', value: 'replace' },
-      { label: '합치기', kind: 'primary', value: 'merge' }
-    ]
+    title: mismatch ? '다른 사람 기록일 수 있어요' : '백업을 불러올까요?',
+    body: `<p>지금 수첩 <b>${who(myName, myBirth)}</b> · 백업 파일 <b>${who(inName, inBirth)}</b></p>
+      <p style="margin-top:8px">지금 기록 <b>${state.logs.length}건</b> · 백업 파일 <b>${inc.logs.length}건</b></p>
+      ${mismatch ? `<p style="margin-top:10px;color:#B3261E"><b>이름이나 생년이 달라요.</b> 한 사람의 건강 기록을 병원에 내려면 섮으면 안 됩니다. 다른 사람 기록이면 <b>덮어쓰기</b>만 고르거나, 이 기기에서 따로 쓰세요. (섮기는 막았습니다)</p>`
+        : `<p style="margin-top:8px"><b>합치기</b>는 두 기록을 모두 남기고, <b>덮어쓰기</b>는 지금 기록을 지우고 백업으로 바꿉니다.</p>`}`,
+    actions: mismatch
+      ? [{ label: '취소', kind: 'ghost', value: 'no' }, { label: '덮어쓰기', kind: 'danger', value: 'replace' }]
+      : [
+        { label: '취소', kind: 'ghost', value: 'no' },
+        { label: '덮어쓰기', kind: 'danger', value: 'replace' },
+        { label: '합치기', kind: 'primary', value: 'merge' }
+      ]
   });
   const choice = await new Promise(res => dlg.addEventListener('close', () => res(dlg.returnValue), { once: true }));
   if (choice === 'no' || !choice) return;
+  const snap = snapState();
   if (choice === 'replace') state = inc;
   else {
     const map = new Map(state.logs.map(l => [l.id, l]));
@@ -1556,7 +1602,13 @@ async function importJSON(text) {
     Object.keys(inc.days).forEach(k => { state.days[k] = Object.assign({}, state.days[k], inc.days[k]); });
     if (!state.profile.name && inc.profile.name) state.profile = inc.profile;
   }
-  persist(); applySettings(); renderAll();
+  if (!persist()) {
+    state = JSON.parse(snap);
+    applySettings(); renderAll();
+    toast(SAVE_FAIL, null, 6500);
+    return;
+  }
+  applySettings(); renderAll();
   toast(`백업을 불러왔어요 · 기록 ${state.logs.length}건`);
 }
 
@@ -1599,9 +1651,18 @@ function go(view, push = true) {
 
 /* ── 16. 음성 입력 ───────────────────────────────────────── */
 let recog = null;
-function startVoice(kind) {
+async function startVoice(kind) {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { toast('이 브라우저는 말로 입력을 지원하지 않아요.'); return; }
+  if (state.settings.voiceConsent !== true) {
+    const yes = await confirmDialog('말로 입력을 시작할까요?',
+      `<p>말로 입력은 브라우저(크롬·엣지 등)의 음성인식 기능을 씁니다. 이때 <b>목소리가 브라우저 회사의 서버로 전송되어 처리될 수 있어요.</b></p>
+       <p style="margin-top:8px">건강계기판은 음성을 저장하거나 보내지 않고, 알아들었을 때 숫자만 받아 적습니다.</p>
+       <p style="margin-top:8px"><b>이름·병명·약 이름 같은 말은 하지 마세요.</b> 숫자만 말하면 됩니다.</p>`,
+      '동의하고 시작', 'primary');
+    if (!yes) { toast('말로 입력을 시작하지 않았어요.'); return; }
+    if (!saveWith(() => { state.settings.voiceConsent = true; })) return;
+  }
   if (recog) { try { recog.abort(); } catch (e) { } recog = null; }
   const r = new SR();
   recog = r;
@@ -1657,11 +1718,16 @@ function initPWA() {
       .then(async () => {
         let ready = false;
         try {
+          // '몇 개 저장됨'이 아니라 '지금 쓰는 app.js 버전이 캐시에 있는지'로 판단한다
+          const tag = document.querySelector('script[src*="assets/app.js"]');
+          const want = tag ? new URL(tag.getAttribute('src'), location.href).href : '';
           const names = await caches.keys();
           const mine = names.filter(n => n.startsWith('vitals-gauge'));
           for (const n of mine) {
             const c = await caches.open(n);
-            if ((await c.keys()).length >= 5) { ready = true; break; }
+            const keys = await c.keys();
+            if (!keys.length) continue;
+            if (!want || keys.some(r => r.url === want)) { ready = true; break; }
           }
         } catch (e) { ready = false; }
         if (swEl) {
@@ -1809,7 +1875,7 @@ function bind() {
     const open = box.hidden;
     box.hidden = !open;
     $('#historyToggle').setAttribute('aria-expanded', String(open));
-    $('#historyToggle').textContent = open ? '지난 기록 접기' : '지난 기록 보기 (최근 30일)';
+    $('#historyToggle').textContent = open ? '지난 기록 접기' : '지난 기록 보기 (최근 90일)';
     if (open) renderHistory();
   });
 
@@ -1820,49 +1886,58 @@ function bind() {
     return state.days[k];
   };
   const cycle = v => (v === true ? false : v === false ? null : true);
-  $('#medMorning').addEventListener('click', () => {
-    const d = day(); d.med.m = cycle(d.med.m); persist(); renderTodayStrip(); renderDayCard(); flashSaved();
-  });
-  $('#medEvening').addEventListener('click', () => {
-    const d = day(); d.med.e = cycle(d.med.e); persist(); renderTodayStrip(); renderDayCard(); flashSaved();
-  });
+  const saveDay = mut => {
+    const ok = saveWith(() => mut(day()));
+    renderTodayStrip(); renderDayCard();
+    if (ok) flashSaved();
+  };
+  $('#medMorning').addEventListener('click', () => saveDay(d => { d.med.m = cycle(d.med.m); }));
+  $('#medEvening').addEventListener('click', () => saveDay(d => { d.med.e = cycle(d.med.e); }));
   $$('.chip.mood').forEach(c => c.addEventListener('click', () => {
-    const d = day(); d.mood = d.mood === c.dataset.mood ? '' : c.dataset.mood;
-    persist(); renderDayCard(); flashSaved();
+    saveDay(d => { d.mood = d.mood === c.dataset.mood ? '' : c.dataset.mood; });
   }));
   let noteTimer = null;
   $('#dayNote').addEventListener('input', e => {
     clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => {
-      const d = day(); d.note = e.target.value.slice(0, 200);
-      persist(); flashSaved();
-    }, 400);
+    const val = e.target.value.slice(0, 200);
+    noteTimer = setTimeout(() => saveDay(d => { d.note = val; }), 400);
   });
 
   // 보기 설정
   $('#bigToggle').addEventListener('click', () => {
-    state.settings.big = !state.settings.big; persist(); applySettings();
-    toast(state.settings.big ? '글씨를 크게 했어요' : '글씨를 기본 크기로 했어요');
+    const ok = saveWith(() => { state.settings.big = !state.settings.big; });
+    applySettings();
+    toast(ok ? (state.settings.big ? '글씨를 크게 했어요' : '글씨를 기본 크기로 했어요') : SAVE_FAIL, null, ok ? 3600 : 6500);
   });
   $('#themeToggle').addEventListener('click', () => {
     const order = ['auto', 'light', 'dark'];
-    const next = order[(order.indexOf(state.settings.theme) + 1) % 3];
-    state.settings.theme = next; persist(); applySettings(); renderSettings();
-    toast(next === 'auto' ? '기기 설정에 맞췄어요' : next === 'light' ? '밝게 보기' : '어둡게 보기');
+    const ok = saveWith(() => {
+      state.settings.theme = order[(order.indexOf(state.settings.theme) + 1) % 3];
+    });
+    applySettings(); renderSettings();
+    const next = state.settings.theme;
+    toast(ok ? (next === 'auto' ? '기기 설정에 맞췄어요' : next === 'light' ? '밝게 보기' : '어둡게 보기') : SAVE_FAIL,
+      null, ok ? 3600 : 6500);
   });
   $('#setBig').setAttribute('aria-label', '큰 글씨');
   $('#setVoice').setAttribute('aria-label', '말로 입력');
   $('#setBig').addEventListener('click', () => {
-    state.settings.big = !state.settings.big; persist(); applySettings(); renderSettings();
+    saveWith(() => { state.settings.big = !state.settings.big; });
+    applySettings(); renderSettings();
   });
   $('#setVoice').addEventListener('click', () => {
-    state.settings.voice = !state.settings.voice; persist(); applySettings(); renderSettings();
+    saveWith(() => { state.settings.voice = !state.settings.voice; });
+    applySettings(); renderSettings();
   });
   $$('[data-theme-set]').forEach(b => b.addEventListener('click', () => {
-    state.settings.theme = b.dataset.themeSet; persist(); applySettings(); renderSettings();
+    saveWith(() => { state.settings.theme = b.dataset.themeSet; });
+    applySettings(); renderSettings();
   }));
   $$('input[name="gluRef"]').forEach(r => r.addEventListener('change', () => {
-    state.settings.glucoseRef = r.value; persist();
+    if (!saveWith(() => { state.settings.glucoseRef = r.value; })) {
+      $$('input[name="gluRef"]').forEach(x => { x.checked = x.value === state.settings.glucoseRef; });
+      return;
+    }
     updateBadges(); renderTodayList();
     if (currentView === 'trend') renderTrend();
     toast('혈당 참고 기준을 바꿨어요');
@@ -1878,8 +1953,8 @@ function bind() {
   [['#setName', 'name'], ['#setBirth', 'birth'], ['#repName', 'name'], ['#repBirth', 'birth']].forEach(([sel, key]) => {
     $(sel).addEventListener('input', e => {
       if (key === 'name' && nameGuard === null) nameGuard = state.profile.name || '';
-      state.profile[key] = e.target.value.slice(0, key === 'birth' ? 4 : 20);
-      persist();
+      const v = e.target.value.slice(0, key === 'birth' ? 4 : 20);
+      if (!saveWith(() => { state.profile[key] = v; })) { syncProfileInputs(key, null); return; }
       syncProfileInputs(key, e.target);
     });
     $(sel).addEventListener('change', async e => {
@@ -1893,8 +1968,7 @@ function bind() {
            <p style="margin-top:8px">다른 사람 기록이라면 이름을 바꾸지 말고, 이 기기나 브라우저를 따로 써 주세요.</p>`,
           '바꾸기', 'primary');
         if (!yes) {
-          state.profile.name = before;
-          persist();
+          saveWith(() => { state.profile.name = before; });
           syncProfileInputs('name', null);
           toast('이름을 그대로 두었어요');
         }
@@ -1915,8 +1989,13 @@ function bind() {
     renderReport();
     setTimeout(() => window.print(), 120);
   });
+  const hasDayData = () => Object.keys(state.days).some(k => {
+    const d = state.days[k] || {};
+    const m = d.med || {};
+    return !!(d.note || d.mood || m.m === true || m.m === false || m.e === true || m.e === false);
+  });
   const doCsv = () => {
-    if (!state.logs.length) return toast('내보낼 기록이 없어요.');
+    if (!state.logs.length && !hasDayData()) return toast('내보낼 기록이 없어요.');
     const text = csvString();
     download(`건강계기판-기록-${stamp()}.csv`, text, 'text/csv;charset=utf-8');
     toast('CSV 파일을 내려받았어요');
@@ -1945,7 +2024,11 @@ function bind() {
        <p style="margin-top:8px">먼저 <b>JSON 백업</b>을 받아 두시길 권해요.</p>`, '모두 지우기');
     if (!yes) return;
     state.logs = []; state.days = {};
-    persist(); renderAll(); renderSettings();
+    if (!persist()) {
+      toast(SAVE_FAIL, null, 6500);
+      return;
+    }
+    renderAll(); renderSettings();
     toast('모든 기록을 지웠어요');
   });
 
@@ -2020,6 +2103,7 @@ function boot() {
     setState(s) { state = sanitize(s); persist(); applySettings(); renderAll(); },
     add(log) { state.logs.push(log); state.logs.sort((a, b) => a.ts - b.ts); persist(); renderAll(); },
     renderReport, fitSheets, reportData,
+    sanitize, importJSON, csvString,
     bpDays(n) {
       const to = Date.now();
       const from = startOfDay(new Date(to - (n - 1) * DAY)).getTime();
