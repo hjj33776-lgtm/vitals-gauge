@@ -870,7 +870,8 @@ body.can-install .install-btn{display:grid}
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .pf-tool.is-here .pf-txt i{color:#7CF0CB}
 @media (min-width:640px){.pf-family{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (min-width:1000px){.pf-family{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}}
+@media (min-width:1000px){.pf-family{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}}
+@media (max-width:999px){.pf-family>.pf-tool:last-child:nth-child(odd){grid-column:1/-1!important}}
 @media (max-width:420px){
   .pf-family{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hide-sm{display:none}
