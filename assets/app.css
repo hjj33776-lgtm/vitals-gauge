@@ -477,7 +477,7 @@ body.can-install .install-btn{display:grid}
 .rec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .rec-head h2{font-size:1.2rem}
 
-.bp-fields{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+.bp-fields{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:6px;align-items:end}
 .bigfield{display:flex;flex-direction:column;gap:6px;min-width:0}
 .bigfield.wide{max-width:340px}
 .bf-label{font-size:.8rem;font-weight:750;color:var(--muted);text-align:center}
@@ -494,7 +494,7 @@ body.can-install .install-btn{display:grid}
 .bf-input:focus{border-color:var(--brand);background:var(--card);
   box-shadow:0 0 0 5px color-mix(in srgb,var(--brand) 13%,transparent)}
 .bf-input.bad{border-color:var(--pulse);background:var(--pulse-soft)}
-.bf-slash{font-size:2.1rem;font-weight:700;color:var(--faint);padding-bottom:22px;align-self:end;padding-bottom:calc(12px + 1.5rem)}
+.bf-slash{font-size:1.9rem;font-weight:700;color:var(--faint);justify-self:center;align-self:center;transform:translateY(10px);line-height:1}
 .bf-help{font-size:.74rem;color:var(--faint);text-align:center}
 .onefield{margin-bottom:14px}
 .rec-row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.4fr);gap:14px;margin-top:16px}

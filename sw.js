@@ -1,11 +1,11 @@
 /* 건강계기판 서비스 워커 — 앱 껍데기를 기기에 저장해 오프라인에서도 열린다.
    기록은 localStorage에만 있고, 이 워커는 기록을 읽거나 보내지 않는다. */
-const CACHE = 'vitals-gauge-v4';
+const CACHE = 'vitals-gauge-v5';
 const ASSETS = [
   './',
   './index.html',
-  './assets/app.css?v=20261216d',
-  './assets/app.js?v=20261216d',
+  './assets/app.css?v=20261216e',
+  './assets/app.js?v=20261216e',
   './assets/favicon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
