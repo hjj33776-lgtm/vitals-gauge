@@ -1977,10 +1977,14 @@ function bind() {
     toast('혈당 참고 기준을 바꿨어요');
   }));
 
-  // 이름/생년
+  // 이름/생년 — 포커스 시점의 저장값을 기억해 두었다가, 확인 뒤 저장이 실패하면 그 값으로 되돌린다
   let nameGuard = null;
+  let birthGuard = null;
   ['#setName', '#repName'].forEach(sel => {
     if ($(sel)) $(sel).addEventListener('focus', () => { nameGuard = state.profile.name || ''; });
+  });
+  ['#setBirth', '#repBirth'].forEach(sel => {
+    if ($(sel)) $(sel).addEventListener('focus', () => { birthGuard = state.profile.birth || ''; });
   });
   const syncProfileInputs = (key, skip) => {
     $$(key === 'name' ? '#setName,#repName' : '#setBirth,#repBirth')
@@ -1995,24 +1999,27 @@ function bind() {
     });
     $(sel).addEventListener('change', async () => {
       const after = state.profile[key] || '';
-      if (key === 'birth') {
-        if (!saveWith(() => { })) syncProfileInputs('birth', null);
-        return;
-      }
-      const before = nameGuard === null ? (state.profile.name || '') : nameGuard;
-      nameGuard = null;
-      if (before === after) { saveWith(() => { }); return; }
-      if (!state.logs.length) {
-        if (!saveWith(() => { })) syncProfileInputs('name', null);
-        return;
-      }
+      // 되돌릴 기준값(포커스 시점 저장값). 없으면 지금 값.
+      const before = key === 'name'
+        ? (nameGuard === null ? after : nameGuard)
+        : (birthGuard === null ? after : birthGuard);
+      if (key === 'name') nameGuard = null; else birthGuard = null;
+      // 메모리 값을 먼저 기준값으로 되돌려 두고, 저장은 saveWith 안에서 새 값으로 — 실패하면 기준값으로 롤백된다
+      const commitValue = (want, okMsg) => {
+        state.profile[key] = before;
+        const okSaved = saveWith(() => { state.profile[key] = want; });
+        if (!okSaved || !want) syncProfileInputs(key, null);
+        if (okSaved && okMsg) toast(okMsg);
+        return okSaved;
+      };
+      if (key === 'birth' || before === after) { commitValue(after); return; }
+      if (!state.logs.length) { commitValue(after); return; }
       const yes = await confirmDialog('이름을 바꿀까요?',
         `<p>지금까지 쌓인 기록 <b>${state.logs.length}건</b>도 새 이름으로 함께 계산돼요.</p>
          <p style="margin-top:8px">다른 사람 기록이라면 이름을 바꾸지 말고, 이 기기나 브라우저를 따로 써 주세요.</p>`,
         '바꾸기', 'primary');
-      if (yes) {
-        if (!saveWith(() => { })) syncProfileInputs('name', null);
-      } else {
+      if (yes) commitValue(after);
+      else {
         state.profile.name = before;
         syncProfileInputs('name', null);
         toast('이름을 그대로 두었어요');
