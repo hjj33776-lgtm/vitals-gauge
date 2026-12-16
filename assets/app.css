@@ -974,3 +974,8 @@ html.big .today-list .log-item{padding:13px}
 .sheet.dense .rp-table td.note{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .sheet.dense .rp-table .bp{font-size:8.4px}
 .sheet.dense .rp-table .bp span{font-size:6px}
+
+/* 90일이 3장을 넘을 때 — 특이사항 열을 접어 수치·복약만 남긴다(전체 메모는 CSV) */
+.sheet.ultra .rp-table th:last-child,
+.sheet.ultra .rp-table td:last-child{display:none}
+.sheet.ultra .rp-table td{padding:1.6px 3px;font-size:7.7px}

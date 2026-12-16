@@ -886,8 +886,9 @@ function renderReport() {
 
   const mk = (cont) => {
     const el = document.createElement('div');
-    // 90일처럼 긴 기간은 지면을 아껴 쓰는 dense 표(글씨·여백 축소, 메모 2줄까지)
-    el.className = repPeriod > 30 ? 'sheet dense' : 'sheet';
+    // 90일처럼 긴 기간은 지면을 아껴 쓰는 dense 표(글씨·여백 축소, 메모 2줄까지).
+    // 그래도 3장을 넘으면 특이사항 열까지 접는 ultra 표로 다시 그린다(수치·복약은 그대로).
+    el.className = 'sheet' + (repPeriod > 30 ? ' dense' : '') + (REPORT_ULTRA ? ' ultra' : '');
     el.innerHTML = `
       <div class="rp-top">
         <div class="rp-brand"><span class="rp-mark">${reportMark('rpt')}</span>
@@ -1153,7 +1154,25 @@ function renderReport() {
   $('#pageCount').textContent = `A4 ${sheets.length}장`;
   $('#repDays').textContent = String(rows.filter(r => !r.empty).length);
   window.__ggReportSheets = sheets.length;
+
+  // 3장 상한: 넘치면 특이사항 열을 접은 ultra 표로 한 번 다시 그린다(수치는 전부 남는다)
+  if (sheets.length > 3 && !REPORT_ULTRA) {
+    REPORT_ULTRA = true;
+    renderReport();
+    return;
+  }
+  if (REPORT_ULTRA && sheets.length > 3) {
+    const last = sheets[sheets.length - 1];
+    const note = document.createElement('div');
+    note.className = 'rp-h';
+    note.style.marginTop = '2px';
+    note.textContent = '지면이 3장을 넘어 일부 날짜는 인쇄에서 빠졌습니다. 전체 기록은 CSV로 내려받아 주세요.';
+    last.insertBefore(note, last.querySelector('.rp-foot'));
+  }
 }
+
+/** 기록지 지면 모드 — 90일이 3장을 넘으면 특이사항 열을 접는다 */
+let REPORT_ULTRA = false;
 
 function fitSheets() {
   const wrap = $('#sheetWrap');
