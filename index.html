@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>건강계기판 — 혈압·혈당 5초 기록, 병원에 가져갈 A4 기록지 (무료·로그인 없음)</title>
+<meta name="description" content="수축기·이완기·맥박·공복/식후 혈당·체중을 5초에 기록하고, 7일·30일·90일 평균과 추이 그래프, 병원 진료에 가져갈 A4 기록지까지 한 번에. 회원가입 없이 이 기기 안에만 저장합니다.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://vitals.pickteller.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="건강계기판 — 혈압·혈당 5초 기록 수첩">
+<meta property="og:description" content="숫자 세 칸이면 기록 끝. 7·30·90일 평균과 그래프, 병원에 가져갈 A4 기록지를 바로 인쇄. 기록은 이 기기 안에만 저장됩니다.">
+<meta property="og:url" content="https://vitals.pickteller.com/">
+<meta property="og:site_name" content="건강계기판">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://vitals.pickteller.com/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="건강계기판 — 혈압·혈당 5초 기록, 병원에 가져갈 A4 기록지">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="건강계기판 — 혈압·혈당 5초 기록 수첩">
+<meta name="twitter:description" content="숫자 세 칸이면 기록 끝. 7·30·90일 평균·그래프·병원 제출용 A4 기록지. 기록은 기기 안에만.">
+<meta name="twitter:image" content="https://vitals.pickteller.com/assets/og.png">
+<meta name="theme-color" content="#F1F6F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#071518" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="건강계기판">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="assets/app.css?v=20261216b">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"건강계기판","alternateName":"Vitals Gauge","applicationCategory":"HealthApplication","operatingSystem":"Web","inLanguage":"ko","url":"https://vitals.pickteller.com/","description":"혈압·혈당·체중을 기기에만 저장하고 7·30·90일 평균과 병원 제출용 A4 기록지를 만드는 무료 기록 도구. 진단·처방·치료를 하지 않습니다.","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"featureList":["5초 원터치 기록","음성 숫자 입력","큰 글씨 모드","7·30·90일 평균과 추이 그래프","병원 제출용 A4 기록지 인쇄·PDF","JSON 백업·CSV 내보내기","오프라인 사용(PWA)"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 바로 가기</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#record" aria-label="건강계기판 홈">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34" focusable="false" aria-hidden="true">
+          <defs>
+            <linearGradient id="vgpb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B3F41"/><stop offset="1" stop-color="#04191C"/></linearGradient>
+            <linearGradient id="vgph" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".55" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <radialGradient id="vgpa" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#5CEBC4" stop-opacity=".34"/><stop offset="1" stop-color="#5CEBC4" stop-opacity="0"/></radialGradient>
+            <linearGradient id="vgpg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#D6FFF3"/><stop offset="1" stop-color="#3FD9B4"/></linearGradient>
+            <linearGradient id="vgpr" gradientUnits="userSpaceOnUse" x1="18" y1="26" x2="26" y2="16"><stop offset="0" stop-color="#FF9C8E"/><stop offset="1" stop-color="#FF6B5E"/></linearGradient>
+          </defs>
+          <rect width="40" height="40" rx="11.5" fill="url(#vgpb)"/>
+          <rect width="40" height="40" rx="11.5" fill="url(#vgpa)"/>
+          <rect width="40" height="40" rx="11.5" fill="url(#vgph)"/>
+          <rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#8DF3D6" stroke-opacity=".42" stroke-width="1.1"/>
+          <path d="M11.4 24.6a8.6 8.6 0 0 1 17.2 0" fill="none" stroke="url(#vgpg)" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M20 24.6l4.3-6.4" fill="none" stroke="url(#vgpr)" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="20" cy="24.6" r="1.9" fill="#FFC6BD"/>
+          <path d="M10.4 31.4h4.3l1.7-2.9 2.1 5 1.9-2.1h8.8" fill="none" stroke="url(#vgpg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".92"/>
+        </svg>
+      </span>
+      <span class="brand-txt"><b>건강계기판</b><i>VITALS GAUGE</i></span>
+    </a>
+
+    <nav class="tabs" role="tablist" aria-label="화면 이동">
+      <button class="tab is-on" role="tab" data-go="record" aria-selected="true" aria-controls="view-record" id="tab-record">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h5"/></svg>
+        <span>기록</span>
+      </button>
+      <button class="tab" role="tab" data-go="trend" aria-selected="false" aria-controls="view-trend" id="tab-trend">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+        <span>추이</span>
+      </button>
+      <button class="tab" role="tab" data-go="report" aria-selected="false" aria-controls="view-report" id="tab-report">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h6M10 16h6"/></svg>
+        <span>기록지</span>
+      </button>
+      <button class="tab" role="tab" data-go="settings" aria-selected="false" aria-controls="view-settings" id="tab-settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>
+        <span>설정</span>
+      </button>
+    </nav>
+
+    <div class="hdr-actions">
+      <button class="icon-btn" id="bigToggle" type="button" aria-pressed="false" title="큰 글씨로 보기" aria-label="큰 글씨로 보기">
+        <span class="aa" aria-hidden="true">가<span>+</span></span>
+      </button>
+      <button class="icon-btn" id="themeToggle" type="button" title="밝게/어둡게" aria-label="화면 밝기 바꾸기">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button class="icon-btn install-btn" id="installBtn" type="button" title="홈 화면에 추가" aria-label="홈 화면에 추가">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.6" width="12" height="18.8" rx="3"/><path d="M10.4 18.4h3.2"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ══════════ 기록 ══════════ -->
+  <section class="view" id="view-record" data-view="record" role="tabpanel" aria-labelledby="tab-record">
+
+    <div class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>혈압·혈당 기록 수첩<span class="hide-sm"> · 무료 · 로그인 없음</span></p>
+          <h1>숫자 세 칸이면<br><em>오늘 기록 끝</em></h1>
+          <p class="lede">숫자 세 칸이면 5초에 저장. <b>7일 · 30일 · 90일 평균</b>과 그래프, 병원에 가져갈 <b>A4 기록지</b>까지 한 번에 만들어 드려요.</p>
+          <ul class="facts">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>이 기기 안에만 저장</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>서버 전송 0</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>오프라인에서도 열림</li>
+          </ul>
+        </div>
+        <div class="hero-mascot" id="heroMascot" aria-hidden="true"><!-- mascot svg injected --></div>
+      </div>
+      <div class="wrap">
+        <div class="today-strip" id="todayStrip">
+          <div class="ts-main">
+            <p class="ts-date" id="tsDate">오늘</p>
+            <p class="ts-count"><b id="tsCount" class="num">0</b>건 기록했어요</p>
+          </div>
+          <div class="ts-items">
+            <div class="ts-item">
+              <span class="ts-k">마지막 혈압</span>
+              <strong class="ts-v num" id="tsBp">—</strong>
+              <span class="ts-s" id="tsBpTime">아직 없어요</span>
+            </div>
+            <div class="ts-item">
+              <span class="ts-k">마지막 혈당</span>
+              <strong class="ts-v num" id="tsGlucose">—</strong>
+              <span class="ts-s" id="tsGlucoseTime">아직 없어요</span>
+            </div>
+            <div class="ts-item">
+              <span class="ts-k">오늘의 약</span>
+              <strong class="ts-v" id="tsMed">—</strong>
+              <span class="ts-s">아침 · 저녁</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap rec-grid">
+      <div class="rec-main">
+
+        <section class="card recorder" aria-labelledby="recTitle">
+          <div class="rec-head">
+            <div>
+              <h2 id="recTitle">오늘 기록하기</h2>
+              <p class="rec-sub" id="recSub">잰 숫자를 그대로 넣으시면 돼요. 잘못 넣어도 바로 고칠 수 있어요.</p>
+            </div>
+            <div class="seg" role="tablist" aria-label="무엇을 기록할까요">
+              <button class="seg-btn is-on" type="button" role="tab" data-kind="bp" aria-selected="true">혈압</button>
+              <button class="seg-btn" type="button" role="tab" data-kind="glucose" aria-selected="false">혈당</button>
+              <button class="seg-btn" type="button" role="tab" data-kind="weight" aria-selected="false">체중</button>
+            </div>
+          </div>
+
+          <!-- 혈압 -->
+          <div class="pane" data-pane="bp">
+            <div class="bp-fields">
+              <label class="bigfield" for="inSys">
+                <span class="bf-label">수축기 <em>위 숫자</em></span>
+                <input id="inSys" class="bf-input" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="120" aria-describedby="sysHelp">
+                <span class="bf-help" id="sysHelp">심장이 피를 내보낼 때</span>
+              </label>
+              <span class="bf-slash" aria-hidden="true">/</span>
+              <label class="bigfield" for="inDia">
+                <span class="bf-label">이완기 <em>아래 숫자</em></span>
+                <input id="inDia" class="bf-input" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="80" aria-describedby="diaHelp">
+                <span class="bf-help" id="diaHelp">심장이 쉬는 동안</span>
+              </label>
+            </div>
+
+            <div class="rec-row">
+              <label class="field" for="inPulse">
+                <span class="f-label">맥박 <em>선택</em></span>
+                <span class="f-in"><input id="inPulse" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="70"><span class="unit">회/분</span></span>
+              </label>
+              <div class="field">
+                <span class="f-label">언제 쟀나요</span>
+                <div class="chips" role="group" aria-label="측정 때">
+                  <button class="chip is-on" type="button" data-slot="아침">아침</button>
+                  <button class="chip" type="button" data-slot="낮">낮</button>
+                  <button class="chip" type="button" data-slot="저녁">저녁</button>
+                  <button class="chip" type="button" data-slot="자기 전">자기 전</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="when-row">
+              <label class="field sm" for="inBpDate"><span class="f-label">날짜</span><input id="inBpDate" type="date"><span class="time-ko" id="bpDateKo"></span></label>
+              <label class="field sm" for="inBpTime"><span class="f-label">시각</span><input id="inBpTime" type="time"><span class="time-ko" id="bpTimeKo"></span></label>
+              <span class="livebadge" id="bpBadge" aria-live="polite">값을 넣으면 참고 범위와 비교해 드려요</span>
+            </div>
+
+            <p class="err" id="bpErr" role="alert"></p>
+
+            <div class="save-row">
+              <button class="btn primary big" type="button" id="saveBp">기록 저장</button>
+              <button class="btn ghost mic" type="button" id="micBp" data-mic="bp" aria-describedby="voiceNote">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+                말로 입력
+              </button>
+            </div>
+            <p class="tiny" id="voiceNote">말로 입력하면 브라우저(크롬 등)가 음성을 글자로 바꿔요. 이 앱은 녹음을 저장하지 않고, 알아들은 숫자만 받아 적어요.</p>
+          </div>
+
+          <!-- 혈당 -->
+          <div class="pane" data-pane="glucose" hidden>
+            <div class="onefield">
+              <label class="bigfield wide" for="inGlucose">
+                <span class="bf-label">혈당 <em>mg/dL</em></span>
+                <input id="inGlucose" class="bf-input" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="110" aria-describedby="gluHelp">
+                <span class="bf-help" id="gluHelp">숫자만 넣으면 돼요 (예: 110)</span>
+              </label>
+            </div>
+            <div class="rec-row">
+              <div class="field">
+                <span class="f-label">언제 잰 혈당인가요</span>
+                <div class="chips" role="group" aria-label="혈당 측정 시점">
+                  <button class="chip is-on" type="button" data-when="fasting">공복 <em>8시간 이상 굶고</em></button>
+                  <button class="chip" type="button" data-when="post">식후 2시간 <em>밥 먹고 두 시간 뒤</em></button>
+                </div>
+              </div>
+            </div>
+            <div class="when-row">
+              <label class="field sm" for="inGluDate"><span class="f-label">날짜</span><input id="inGluDate" type="date"><span class="time-ko" id="gluDateKo"></span></label>
+              <label class="field sm" for="inGluTime"><span class="f-label">시각</span><input id="inGluTime" type="time"><span class="time-ko" id="gluTimeKo"></span></label>
+              <span class="livebadge" id="gluBadge" aria-live="polite">값을 넣으면 참고 범위와 비교해 드려요</span>
+            </div>
+            <p class="err" id="gluErr" role="alert"></p>
+            <div class="save-row">
+              <button class="btn primary big" type="button" id="saveGlucose">기록 저장</button>
+              <button class="btn ghost mic" type="button" id="micGlu" data-mic="glucose">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+                말로 입력
+              </button>
+            </div>
+          </div>
+
+          <!-- 체중 -->
+          <div class="pane" data-pane="weight" hidden>
+            <div class="onefield">
+              <label class="bigfield wide" for="inWeight">
+                <span class="bf-label">체중 <em>kg</em></span>
+                <input id="inWeight" class="bf-input" type="text" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="62.5" aria-describedby="wtHelp">
+                <span class="bf-help" id="wtHelp">소수점 한 자리까지 (예: 62.5)</span>
+              </label>
+            </div>
+            <div class="when-row">
+              <label class="field sm" for="inWtDate"><span class="f-label">날짜</span><input id="inWtDate" type="date"><span class="time-ko" id="wtDateKo"></span></label>
+              <label class="field sm" for="inWtTime"><span class="f-label">시각</span><input id="inWtTime" type="time"></label>
+              <span class="livebadge" id="wtBadge" aria-live="polite">같은 시간에 재면 비교가 쉬워요</span>
+            </div>
+            <p class="err" id="wtErr" role="alert"></p>
+            <div class="save-row">
+              <button class="btn primary big" type="button" id="saveWeight">기록 저장</button>
+            </div>
+          </div>
+
+          <p class="undo-hint" id="editHint" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            기록을 고치는 중이에요. 값을 바꾸고 <b>수정 저장</b>을 눌러 주세요.
+            <button class="link" type="button" id="cancelEdit">그만두기</button>
+          </p>
+        </section>
+
+        <section class="card day-card" aria-labelledby="dayTitle">
+          <div class="day-head">
+            <h2 id="dayTitle">오늘의 약과 컨디션</h2>
+            <span class="saved-dot" id="daySaved" aria-live="polite"></span>
+          </div>
+          <div class="med-row" role="group" aria-label="오늘 약 먹었는지">
+            <button class="med-btn" type="button" id="medMorning" aria-pressed="false">
+              <span class="med-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+              <span class="med-txt"><b>아침 약</b><i>먹었어요</i></span>
+            </button>
+            <button class="med-btn" type="button" id="medEvening" aria-pressed="false">
+              <span class="med-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>
+              <span class="med-txt"><b>저녁 약</b><i>먹었어요</i></span>
+            </button>
+          </div>
+          <div class="mood-row">
+            <span class="f-label">오늘 컨디션</span>
+            <div class="chips" role="group" aria-label="오늘 컨디션">
+              <button class="chip mood" type="button" data-mood="좋음">좋음</button>
+              <button class="chip mood" type="button" data-mood="보통">보통</button>
+              <button class="chip mood" type="button" data-mood="나쁨">나쁨</button>
+            </div>
+          </div>
+          <label class="field note-field" for="dayNote">
+            <span class="f-label">오늘 특이사항 <em>선택</em></span>
+            <textarea id="dayNote" rows="2" maxlength="200" placeholder="예: 두통이 있었어요 / 잠을 못 잤어요 / 병원 다녀왔어요"></textarea>
+          </label>
+          <p class="tiny">여기 적은 내용은 병원 기록지의 ‘특이사항’ 칸에 그대로 들어가요.</p>
+        </section>
+
+        <section class="card explain-card" aria-labelledby="expTitle">
+          <div class="exp-head">
+            <div class="mascot-head" id="expMascot" aria-hidden="true"></div>
+            <div>
+              <h2 id="expTitle">숫자, 이렇게 읽어요</h2>
+              <p class="rec-sub">어려운 말 없이 풀어 썼어요. 천천히 보세요.</p>
+            </div>
+          </div>
+          <div class="exp-grid">
+            <div class="exp-item">
+              <span class="exp-k"><b>수축기</b> 위 숫자</span>
+              <p>심장이 <b>피를 내보낼 때</b> 혈관에 걸리는 압력이에요. 보통 120 근처예요.</p>
+            </div>
+            <div class="exp-item">
+              <span class="exp-k"><b>이완기</b> 아래 숫자</span>
+              <p>심장이 <b>쉬는 동안</b> 혈관에 남아 있는 압력이에요. 보통 80 근처예요.</p>
+            </div>
+            <div class="exp-item">
+              <span class="exp-k"><b>맥박</b> 회/분</span>
+              <p>1분 동안 심장이 뛴 횟수예요. 잴 때 함께 나오는 숫자예요.</p>
+            </div>
+            <div class="exp-item">
+              <span class="exp-k"><b>공복 혈당</b></span>
+              <p>8시간 넘게 <b>아무것도 먹지 않고</b> 잰 혈당이에요. 보통 아침에 재요.</p>
+            </div>
+            <div class="exp-item">
+              <span class="exp-k"><b>식후 혈당</b></span>
+              <p>식사를 <b>시작하고 2시간 뒤</b>에 잰 혈당이에요. 밥을 먹고 나서 얼마나 오르는지 봐요.</p>
+            </div>
+            <div class="exp-item">
+              <span class="exp-k"><b>체중</b> kg</span>
+              <p>같은 시간(주로 아침)에 재면 변화가 잘 보여요.</p>
+            </div>
+          </div>
+          <p class="exp-note">이 앱은 <b>적어 두는 수첩</b>이에요. 수치를 보고 병명을 알려 드리거나 약을 권하지 않아요. 판단은 담당 의료진이 해요. <a href="#settings">참고 범위와 출처 보기</a></p>
+        </section>
+      </div>
+
+      <aside class="rec-side">
+        <section class="card today-list" aria-labelledby="todayTitle">
+          <div class="tl-head">
+            <h2 id="todayTitle">오늘 기록</h2>
+            <button class="link" type="button" data-go="trend">추이 보기 →</button>
+          </div>
+          <div id="todayList" class="tl-body"><!-- items --></div>
+        </section>
+
+        <section class="card tip-card" aria-live="polite">
+          <div class="mascot-head" id="tipMascot" aria-hidden="true"></div>
+          <div class="tip-bubble">
+            <b id="tipTitle">어서 오세요</b>
+            <p id="tipText">아침 혈압과 저녁 혈압을 하루 두 번 적으면, 병원에서 “집에서 잰 기록”으로 쓸 수 있어요.</p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ══════════ 추이 ══════════ -->
+  <section class="view" id="view-trend" data-view="trend" role="tabpanel" aria-labelledby="tab-trend" hidden>
+    <div class="wrap">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">평균과 그래프</p>
+          <h1 class="h1-sub">요즘 숫자가<br>어떻게 가고 있나요</h1>
+          <p class="lede sm">점이 하나면 그날의 기록, 선은 그 흐름이에요. 점선은 학회의 일반 참고 범위예요.</p>
+        </div>
+        <div class="period" role="group" aria-label="기간">
+          <button class="chip" type="button" data-period="7">7일</button>
+          <button class="chip is-on" type="button" data-period="30">30일</button>
+          <button class="chip" type="button" data-period="90">90일</button>
+        </div>
+      </div>
+
+      <div class="trend-grid">
+        <section class="card chart-card" aria-labelledby="trendBpTitle">
+          <div class="cc-head">
+            <h2 id="trendBpTitle">혈압 <span class="cc-sub">수축기 · 이완기</span></h2>
+            <span class="cc-avg num" id="trendBpAvg">—</span>
+          </div>
+          <div class="chart" id="chartBp"><!-- svg --></div>
+          <div class="stat-row" id="statBp"></div>
+        </section>
+
+        <section class="card chart-card" aria-labelledby="trendGluTitle">
+          <div class="cc-head">
+            <h2 id="trendGluTitle">혈당 <span class="cc-sub">공복 · 식후 2시간</span></h2>
+            <span class="cc-avg num" id="trendGluAvg">—</span>
+          </div>
+          <div class="chart" id="chartGlucose"><!-- svg --></div>
+          <div class="stat-row" id="statGlucose"></div>
+        </section>
+
+        <section class="card chart-card" aria-labelledby="trendWtTitle">
+          <div class="cc-head">
+            <h2 id="trendWtTitle">체중 <span class="cc-sub">kg</span></h2>
+            <span class="cc-avg num" id="trendWtAvg">—</span>
+          </div>
+          <div class="chart" id="chartWeight"><!-- svg --></div>
+          <div class="stat-row" id="statWeight"></div>
+        </section>
+
+        <section class="card chart-card" aria-labelledby="trendCntTitle">
+          <div class="cc-head">
+            <h2 id="trendCntTitle">기록 습관 <span class="cc-sub">이 기간</span></h2>
+          </div>
+          <div class="habit" id="habitBox"></div>
+        </section>
+      </div>
+
+      <section class="card compare-card" aria-labelledby="cmpTitle">
+        <h2 id="cmpTitle">지난 기간과 견줘 보면</h2>
+        <p class="rec-sub">같은 길이의 바로 앞 기간과 비교했어요. 측정 횟수가 적으면 차이가 크게 보일 수 있어요.</p>
+        <div class="cmp-table" id="cmpTable"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ══════════ 기록지 ══════════ -->
+  <section class="view" id="view-report" data-view="report" role="tabpanel" aria-labelledby="tab-report" hidden>
+    <div class="wrap">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">병원에 가져갈 종이</p>
+          <h1 class="h1-sub">진료실에서 바로<br>보여 드릴 기록지</h1>
+          <p class="lede sm">A4 두 장 안에 요약·그래프·일별 표를 담았어요. 인쇄 대화상자에서 ‘PDF로 저장’을 고르면 파일이 됩니다.</p>
+        </div>
+        <div class="mascot-side" id="reportMascot" aria-hidden="true"></div>
+      </div>
+
+      <div class="report-grid">
+        <section class="card rep-controls" aria-labelledby="repSetTitle">
+          <h2 id="repSetTitle">기록지 설정</h2>
+          <div class="field">
+            <span class="f-label">기간</span>
+            <div class="chips" role="group" aria-label="기록지 기간">
+              <button class="chip" type="button" data-rep="7">최근 7일</button>
+              <button class="chip is-on" type="button" data-rep="30">최근 30일</button>
+              <button class="chip" type="button" data-rep="90">최근 90일</button>
+            </div>
+          </div>
+          <label class="field" for="repName"><span class="f-label">이름 <em>선택</em></span><input id="repName" type="text" maxlength="20" placeholder="예: 김형중" autocomplete="off"></label>
+          <label class="field" for="repBirth"><span class="f-label">생년 <em>선택</em></span><input id="repBirth" type="text" inputmode="numeric" maxlength="4" placeholder="예: 1952" autocomplete="off"></label>
+          <div class="rep-actions">
+            <button class="btn primary big" type="button" id="printBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4.8A1.8 1.8 0 0 1 3 16.2v-4.4A1.8 1.8 0 0 1 4.8 10h14.4A1.8 1.8 0 0 1 21 11.8v4.4A1.8 1.8 0 0 1 19.2 18H18"/><rect x="6" y="14" width="12" height="7" rx="1.6"/></svg>
+              인쇄 / PDF로 저장
+            </button>
+            <button class="btn soft" type="button" id="csvBtn">CSV 내려받기</button>
+            <button class="btn soft" type="button" id="jsonBtn">JSON 백업</button>
+          </div>
+          <p class="tiny" id="repHint">기록이 쌓이면 표가 자동으로 채워져요. 오늘은 <b id="repDays">0</b>일치가 들어 있어요.</p>
+          <div class="rep-note">
+            <b>이 기록지에 들어가는 것</b>
+            <ul>
+              <li>기간 요약 — 아침·저녁·전체 평균, 맥박, 공복·식후 평균, 체중 변화</li>
+              <li>추이 그래프 두 장 — 혈압, 혈당</li>
+              <li>일별 표 — 날짜·아침·낮·저녁 혈압, 공복·식후 혈당, 체중, 복약, 특이사항</li>
+              <li>참고 범위와 출처, 이 도구의 한계</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="card rep-preview" aria-labelledby="prevTitle">
+          <div class="cc-head">
+            <h2 id="prevTitle">미리보기</h2>
+            <span class="cc-sub num" id="pageCount">A4 0장</span>
+          </div>
+          <div class="sheet-wrap" id="sheetWrap"><!-- A4 sheets --></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 설정 ══════════ -->
+  <section class="view" id="view-settings" data-view="settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+    <div class="wrap">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">설정 · 보관 · 기준</p>
+          <h1 class="h1-sub">내 기록은<br>내 기기 안에만</h1>
+          <p class="lede sm">회원가입도, 서버도 없어요. 대신 브라우저 데이터를 지우면 기록도 사라지니 가끔 백업해 두세요.</p>
+        </div>
+      </div>
+
+      <div class="set-grid">
+        <section class="card set-card" aria-labelledby="setWho">
+          <h2 id="setWho">누구의 기록인가요</h2>
+          <label class="field" for="setName"><span class="f-label">이름 <em>선택</em></span><input id="setName" type="text" maxlength="20" placeholder="예: 김형중 / 어머니" autocomplete="off"></label>
+          <label class="field" for="setBirth"><span class="f-label">생년 <em>선택</em></span><input id="setBirth" type="text" inputmode="numeric" maxlength="4" placeholder="예: 1952" autocomplete="off"></label>
+          <p class="tiny">기록지 맨 위에 표시돼요. 비워 두어도 괜찮아요.</p>
+        </section>
+
+        <section class="card set-card" aria-labelledby="setView">
+          <h2 id="setView">보기 편하게</h2>
+          <div class="set-row">
+            <div><b>큰 글씨</b><p>글씨와 버튼을 크게 키워요.</p></div>
+            <button class="switch" type="button" id="setBig" role="switch" aria-checked="false"><span></span></button>
+          </div>
+          <div class="set-row">
+            <div><b>화면 밝기</b><p>밝게, 어둡게, 기기 설정에 맞춤.</p></div>
+            <div class="chips small" role="group" aria-label="테마">
+              <button class="chip" type="button" data-theme-set="auto">자동</button>
+              <button class="chip" type="button" data-theme-set="light">밝게</button>
+              <button class="chip" type="button" data-theme-set="dark">어둡게</button>
+            </div>
+          </div>
+          <div class="set-row">
+            <div><b>말로 입력</b><p>마이크 버튼을 보여 드려요. (브라우저 지원 시)</p></div>
+            <button class="switch" type="button" id="setVoice" role="switch" aria-checked="true"><span></span></button>
+          </div>
+        </section>
+
+        <section class="card set-card" aria-labelledby="setRef">
+          <h2 id="setRef">혈당 참고 기준</h2>
+          <p class="rec-sub">그래프의 점선과 ‘참고 범위’ 표시에 쓰여요. 본인 상황에 맞는 쪽을 골라 주세요.</p>
+          <div class="radio-list">
+            <label class="radio"><input type="radio" name="gluRef" value="diabetes"><span><b>당뇨를 관리하고 있어요</b><i>공복 80~130 · 식후 2시간 180 미만 (대한당뇨병학회 일반 목표)</i></span></label>
+            <label class="radio"><input type="radio" name="gluRef" value="general"><span><b>당뇨는 없어요</b><i>공복 100 미만 · 식후 2시간 140 미만 (일반 참고 범위)</i></span></label>
+          </div>
+        </section>
+
+        <section class="card set-card" aria-labelledby="setData">
+          <h2 id="setData">기록 보관</h2>
+          <div class="data-stats" id="dataStats"></div>
+          <div class="rep-actions col">
+            <button class="btn soft" type="button" id="backupBtn">JSON으로 백업 (전체 기록)</button>
+            <button class="btn soft" type="button" id="restoreBtn">JSON 백업 불러오기</button>
+            <button class="btn soft" type="button" id="csvBtn2">CSV로 내보내기 (엑셀용)</button>
+            <button class="btn danger" type="button" id="wipeBtn">기록 모두 지우기</button>
+          </div>
+          <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+          <p class="tiny">백업 파일에는 건강 기록이 들어 있어요. 남에게 보내지 말고 본인만 보관하세요.</p>
+        </section>
+
+        <section class="card set-card" id="cardApp" aria-labelledby="setApp">
+          <h2 id="setApp">앱처럼 쓰기</h2>
+          <div class="set-row">
+            <div><b>홈 화면에 추가</b><p>앱처럼 전체 화면으로 열리고, 인터넷이 없어도 기록할 수 있어요.</p></div>
+            <button class="btn primary sm" type="button" id="installBtn2">추가하기</button>
+          </div>
+          <p class="tiny" id="swState">오프라인 저장 상태를 확인하는 중…</p>
+        </section>
+
+        <section class="card set-card ref-card" aria-labelledby="setSources">
+          <h2 id="setSources">참고 범위와 출처</h2>
+          <p class="rec-sub">아래 숫자는 학회가 공개한 <b>일반 기준</b>을 그대로 옮긴 것이에요. 이 앱이 수치를 판정하지 않고, 개인의 목표는 담당 의료진이 정해요.</p>
+
+          <h3 class="ref-h">혈압 — 가정에서 잰 혈압 기준</h3>
+          <table class="ref-table">
+            <thead><tr><th>재는 곳</th><th>높다고 보는 기준</th></tr></thead>
+            <tbody>
+              <tr><td>집(가정혈압)</td><td class="num">135 / 85 이상</td></tr>
+              <tr><td>병원(진료실혈압)</td><td class="num">140 / 90 이상</td></tr>
+              <tr><td>24시간 활동혈압(하루 평균)</td><td class="num">130 / 80 이상</td></tr>
+            </tbody>
+          </table>
+
+          <h3 class="ref-h">혈압 분류 (병원에서 잰 혈압 기준)</h3>
+          <table class="ref-table">
+            <thead><tr><th>분류</th><th>수축기</th><th>이완기</th></tr></thead>
+            <tbody>
+              <tr><td>정상혈압</td><td class="num">120 미만</td><td class="num">80 미만</td></tr>
+              <tr><td>주의혈압</td><td class="num">120–129</td><td class="num">80 미만</td></tr>
+              <tr><td>고혈압 전단계</td><td class="num">130–139</td><td class="num">80–89</td></tr>
+              <tr><td>고혈압 1기</td><td class="num">140–159</td><td class="num">90–99</td></tr>
+              <tr><td>고혈압 2기</td><td class="num">160 이상</td><td class="num">100 이상</td></tr>
+            </tbody>
+          </table>
+
+          <h3 class="ref-h">혈당</h3>
+          <table class="ref-table">
+            <thead><tr><th>구분</th><th>일반 참고</th><th>당뇨 관리 목표</th></tr></thead>
+            <tbody>
+              <tr><td>공복</td><td class="num">100 미만</td><td class="num">80–130</td></tr>
+              <tr><td>식후 2시간</td><td class="num">140 미만</td><td class="num">180 미만</td></tr>
+              <tr><td>당화혈색소</td><td class="num">5.7% 미만</td><td class="num">6.5% 미만</td></tr>
+            </tbody>
+          </table>
+
+          <ul class="src-list">
+            <li>대한고혈압학회 「2026년 제6판 고혈압 진료지침」·진료지침 자료실 — <a href="https://www.koreanhypertension.org/reference/guide" target="_blank" rel="noopener">koreanhypertension.org</a> (확인 2026-12-16)</li>
+            <li>대한당뇨병학회 「2025 당뇨병 진료지침」·일반인 혈당 조절 목표 — <a href="https://www.diabetes.or.kr/general/info/treat/treat_01.php" target="_blank" rel="noopener">diabetes.or.kr</a> (확인 2026-12-16)</li>
+            <li>질병관리청 국가건강정보포털 「고혈압」 — <a href="https://health.kdca.go.kr/healthinfo/biz/health/gnrlzHealthInfo/gnrlzHealthInfo/gnrlzHealthInfoView.do?cntnts_sn=6765" target="_blank" rel="noopener">health.kdca.go.kr</a> (확인 2026-12-16)</li>
+          </ul>
+
+          <div class="disclaimer">
+            <b>꼭 알아 두세요</b>
+            <p>건강계기판은 병원 진료를 대신하지 않는 <b>자가 기록·관리 보조 도구</b>입니다. 이 앱은 진단·처방·치료를 하지 않고, 어떤 수치도 병명으로 판정하지 않습니다. 기록과 참고 범위는 담당 의료진과 상담할 때 쓰는 자료일 뿐이에요. 가슴 통증·호흡곤란·의식 저하처럼 급한 증상이 있으면 앱 대신 <b>119</b>나 가까운 응급실에 연락하세요.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+        <nav class="pf-family" aria-label="딸깍공방 무료 도구">
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://tax.pickteller.com/" title="환급시계 — tax.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmtaxnavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17324F"/><stop offset="1" stop-color="#081422"/></linearGradient><linearGradient id="bmtaxnavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmtaxnava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#E8B45C" stop-opacity=".34"/><stop offset="1" stop-color="#E8B45C" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmtaxnavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmtaxnava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmtaxnavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#F2C879" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmtaxnavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#F6D79B"/><stop offset="1" stop-color="#E8B45C"/></linearGradient></defs><circle cx="19.2" cy="20.8" r="8.9" stroke="url(#bmtaxnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.2"/><path d="M19.2 15.8v5.2l3.7 2.3" stroke="url(#bmtaxnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.2"/><circle cx="19.2" cy="9.5" r="1.5" fill="#E8B45C"/><path d="M29.4 9.8l.95 2.35 2.35.95-2.35.95-.95 2.35-.95-2.35-2.35-.95 2.35-.95z" fill="#F6D79B"/></svg></span>
+        <span class="pf-txt"><b>환급시계</b><i>TAXCLOCK</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://forms.pickteller.com/" title="서식자판기 — forms.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmformsnavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B62F0"/><stop offset="1" stop-color="#0C2368"/></linearGradient><linearGradient id="bmformsnavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmformsnava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#9FC0FF" stop-opacity=".34"/><stop offset="1" stop-color="#9FC0FF" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmformsnavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmformsnava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmformsnavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#8FB4FF" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmformsnavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#EAF1FF"/><stop offset="1" stop-color="#9FC0FF"/></linearGradient></defs><path d="M13.6 8.9h8.6l4.6 4.6v11.1h-13.2z" stroke="url(#bmformsnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/><path d="M21.9 9.1v4.7h4.7" stroke="url(#bmformsnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/><path d="M16.6 19.2h7.1M16.6 22.9h4.9" stroke="url(#bmformsnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/><rect x="10.2" y="28.1" width="19.6" height="2.6" rx="1.3" fill="#9FC0FF" fill-opacity=".9"/><path d="M28.9 12.2v3.1M27.4 13.7h3.1" stroke="#EAF1FF" stroke-width="1.5" stroke-linecap="round" fill="none" stroke-opacity=".6"/></svg></span>
+        <span class="pf-txt"><b>서식자판기</b><i>FORMS</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://quote.pickteller.com/" title="견적방패 — quote.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmquotenavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22384F"/><stop offset="1" stop-color="#0A1826"/></linearGradient><linearGradient id="bmquotenavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmquotenava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#E3B871" stop-opacity=".34"/><stop offset="1" stop-color="#E3B871" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmquotenavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmquotenava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmquotenavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#F0D7A6" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmquotenavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#F7E3B8"/><stop offset="1" stop-color="#E3B871"/></linearGradient></defs><path d="M20 8.6l8.6 3.2v6.4c0 5.5-3.7 9.7-8.6 11.6-4.9-1.9-8.6-6.1-8.6-11.6v-6.4z" stroke="url(#bmquotenavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/><path d="M17.2 16.9c-2.2.9-3.4 2.6-3.4 5v2.6h3.6v-3.5h-1.7c.1-1.3.6-2.1 1.7-2.6z" fill="#F7E3B8"/><path d="M24.6 16.9c-2.2.9-3.4 2.6-3.4 5v2.6h3.6v-3.5h-1.7c.1-1.3.6-2.1 1.7-2.6z" fill="#E3B871"/></svg></span>
+        <span class="pf-txt"><b>견적방패</b><i>QUOTE SHIELD</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://payout.pickteller.com/" title="정산저울 — payout.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmpayoutnavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12352B"/><stop offset="1" stop-color="#050D0A"/></linearGradient><linearGradient id="bmpayoutnavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmpayoutnava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#3FC98F" stop-opacity=".34"/><stop offset="1" stop-color="#3FC98F" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmpayoutnavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmpayoutnava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmpayoutnavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#4FD79E" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmpayoutnavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#8CF0C6"/><stop offset="1" stop-color="#3FC98F"/></linearGradient></defs><path d="M20 9.8v15.9" stroke="url(#bmpayoutnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/><path d="M10.6 13.4h18.8" stroke="url(#bmpayoutnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/><path d="M10.6 13.4v2.6M29.4 13.4v2.6" stroke="url(#bmpayoutnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.6"/><path d="M7.2 16h6.8a3.4 3.4 0 0 1-6.8 0z" stroke="url(#bmpayoutnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.7"/><path d="M26 16h6.8a3.4 3.4 0 0 1-6.8 0z" stroke="url(#bmpayoutnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.7"/><path d="M14.6 27.4h10.8" stroke="url(#bmpayoutnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/><circle cx="20" cy="9.6" r="1.6" fill="#8CF0C6"/></svg></span>
+        <span class="pf-txt"><b>정산저울</b><i>PAYOUT SCALE</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://seller.pickteller.com/" title="팔면얼마 — seller.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmsellernavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B7E58"/><stop offset="1" stop-color="#07231A"/></linearGradient><linearGradient id="bmsellernavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmsellernava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#C6F26E" stop-opacity=".34"/><stop offset="1" stop-color="#C6F26E" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmsellernavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmsellernava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmsellernavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#C6F26E" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmsellernavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#E9F7DD"/><stop offset="1" stop-color="#C6F26E"/></linearGradient></defs><path d="M20.9 9.4h7.2a2 2 0 0 1 2 2v7.2a2 2 0 0 1-.58 1.41L19.4 30.2a2 2 0 0 1-2.83 0l-6.8-6.8a2 2 0 0 1 0-2.83L20 10a2 2 0 0 1 1.41-.58z" stroke="url(#bmsellernavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/><circle cx="25" cy="14.6" r="1.9" fill="#E9F7DD"/><path d="M15.4 25.4l4.4-4.4M15.4 20.9v4.5h4.5" stroke="#C6F26E" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>
+        <span class="pf-txt"><b>팔면얼마</b><i>SELLER FEE</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://homeshop.pickteller.com/" title="진짜총액 — homeshop.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmhomeshopnavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E5C86"/><stop offset="1" stop-color="#08182A"/></linearGradient><linearGradient id="bmhomeshopnavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmhomeshopnava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#5FC8FF" stop-opacity=".34"/><stop offset="1" stop-color="#5FC8FF" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmhomeshopnavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmhomeshopnava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmhomeshopnavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#5FC8FF" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmhomeshopnavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#CFEBFF"/><stop offset="1" stop-color="#5FC8FF"/></linearGradient></defs><path d="M12.4 8.6h15.2v16.6l-2.53-1.7-2.53 1.7-2.53-1.7-2.53 1.7-2.53-1.7-2.53 1.7z" stroke="url(#bmhomeshopnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.9"/><path d="M15.9 14.4h8.2M15.9 18.4h5.4" stroke="url(#bmhomeshopnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.9"/><circle cx="24.4" cy="24" r="4.9" fill="#5FC8FF" fill-opacity=".16" stroke="#5FC8FF" stroke-width="1.8"/><path d="M28.1 27.8l2.6 2.6" stroke="#5FC8FF" stroke-width="1.8" stroke-linecap="round"/><circle cx="24.4" cy="24" r="1.5" fill="#5FC8FF"/></svg></span>
+        <span class="pf-txt"><b>진짜총액</b><i>REAL PRICE</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://care.pickteller.com/" title="효도영수증 — care.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmcarenavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17564F"/><stop offset="1" stop-color="#082A27"/></linearGradient><linearGradient id="bmcarenavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmcarenava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#FFC46B" stop-opacity=".34"/><stop offset="1" stop-color="#FFC46B" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmcarenavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmcarenava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmcarenavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#FFC46B" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmcarenavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#FFE0B0"/><stop offset="1" stop-color="#FFC46B"/></linearGradient></defs><path d="M12.6 8.8h14.8v19.6l-2.47-1.7-2.47 1.7-2.46-1.7-2.47 1.7-2.47-1.7-2.46 1.7z" stroke="url(#bmcarenavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.9"/><path d="M20 20.6c-3.1-2-4-3.7-4-4.9a2.1 2.1 0 0 1 4-.8 2.1 2.1 0 0 1 4 .8c0 1.2-.9 2.9-4 4.9z" fill="#FFC46B"/><path d="M16.4 24.6h7.2" stroke="url(#bmcarenavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.6" stroke-opacity=".8"/></svg></span>
+        <span class="pf-txt"><b>효도영수증</b><i>CARE BENEFIT</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://stay.pickteller.com/" title="요양갈림길 — stay.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmstaynavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A2470"/><stop offset="1" stop-color="#140B2C"/></linearGradient><linearGradient id="bmstaynavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmstaynava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#7DE3C0" stop-opacity=".34"/><stop offset="1" stop-color="#7DE3C0" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmstaynavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmstaynava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmstaynavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#B9A6FF" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmstaynavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#D9CCFF"/><stop offset="1" stop-color="#7DE3C0"/></linearGradient></defs><path d="M20 31.4V22.2" stroke="url(#bmstaynavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.2"/><path d="M20 22.2c0-4.8-4.6-5.6-4.6-9.8" stroke="url(#bmstaynavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.2"/><path d="M20 22.2c0-4.8 4.6-5.6 4.6-9.8" stroke="#7DE3C0" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="15.4" cy="10.6" r="2.1" fill="#D9CCFF"/><path d="M25.6 9.2c-2.5-1.6-3.2-2.9-3.2-3.9a1.7 1.7 0 0 1 3.2-.7 1.7 1.7 0 0 1 3.2.7c0 1-.7 2.3-3.2 3.9z" fill="#D9CCFF"/></svg></span>
+        <span class="pf-txt"><b>요양갈림길</b><i>CARE FORK</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://pension.pickteller.com/" title="연금 출발선 — pension.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmpensionnavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B2A78"/><stop offset="1" stop-color="#150C33"/></linearGradient><linearGradient id="bmpensionnavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmpensionnava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#8C6BFF" stop-opacity=".34"/><stop offset="1" stop-color="#8C6BFF" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmpensionnavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmpensionnava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmpensionnavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#B9A6FF" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmpensionnavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#E4DBFF"/><stop offset="1" stop-color="#8C6BFF"/></linearGradient></defs><path d="M13.4 10.6v20.2" stroke="url(#bmpensionnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.2"/><circle cx="13.4" cy="8.4" r="1.9" fill="#E4DBFF"/><path d="M18.4 13.4h11.4M18.4 20h8.8M18.4 26.6h6.2" stroke="url(#bmpensionnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2"/><circle cx="32.2" cy="13.4" r="1.7" fill="#8C6BFF"/><circle cx="29.6" cy="20" r="1.7" fill="#8C6BFF" fill-opacity=".8"/><circle cx="27" cy="26.6" r="1.7" fill="#8C6BFF" fill-opacity=".6"/></svg></span>
+        <span class="pf-txt"><b>연금 출발선</b><i>PENSION START</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://chairstack.pickteller.com/" title="ChairStack — chairstack.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmchairstacknavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0C5157"/><stop offset="1" stop-color="#03171B"/></linearGradient><linearGradient id="bmchairstacknavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmchairstacknava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#5DEFC8" stop-opacity=".34"/><stop offset="1" stop-color="#5DEFC8" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmchairstacknavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmchairstacknava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmchairstacknavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#8DF3D6" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmchairstacknavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#C6FBEC"/><stop offset="1" stop-color="#5DEFC8"/></linearGradient></defs><rect x="9.6" y="25.4" width="20.8" height="4.2" rx="2.1" fill="#5DEFC8" fill-opacity=".5"/><rect x="9.6" y="19.3" width="20.8" height="4.2" rx="2.1" fill="#5DEFC8" fill-opacity=".85"/><rect x="9.6" y="10.6" width="20.8" height="7.2" rx="2.8" fill="#C6FBEC"/><path d="M13.7 14.2l2.4 2.5 4.7-5.1" stroke="#04231F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>
+        <span class="pf-txt"><b>ChairStack</b><i>CHAIRSTACK</i></span>
+      </a>
+      <a class="pf-tool" target="_blank" rel="noopener" href="https://benefit.pickteller.com/" title="혜택돋보기 — benefit.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmlensnavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A2318"/><stop offset="1" stop-color="#120A06"/></linearGradient><linearGradient id="bmlensnavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmlensnava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#FF9A4D" stop-opacity=".34"/><stop offset="1" stop-color="#FF9A4D" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmlensnavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmlensnava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmlensnavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#FFB877" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmlensnavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#FFE0BE"/><stop offset="1" stop-color="#FF9A4D"/></linearGradient></defs><path d="M9.8 10.6h14.2v20.4H9.8z" stroke="url(#bmlensnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.8"/><path d="M12.9 15.4h7.4M12.9 19.2h5.2M12.9 23h4.2" stroke="url(#bmlensnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.5" stroke-opacity=".85"/><circle cx="24.6" cy="23.2" r="5.5" fill="#150C07" stroke="#FF9A4D" stroke-width="2"/><path d="M28.6 27.3l2.9 2.9" stroke="#FF9A4D" stroke-width="2.1" stroke-linecap="round" fill="none"/><circle cx="24.6" cy="23.2" r="1.5" fill="#FFE0BE"/></svg></span>
+        <span class="pf-txt"><b>혜택돋보기</b><i>BENEFIT LENS</i></span>
+      </a>
+      <a class="pf-tool is-here" aria-current="page" href="./" title="건강계기판 — vitals.pickteller.com">
+        <span class="pf-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="30" height="30" aria-hidden="true" focusable="false"><defs><linearGradient id="bmvitalsnavb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B3F41"/><stop offset="1" stop-color="#04191C"/></linearGradient><linearGradient id="bmvitalsnavh" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient><radialGradient id="bmvitalsnava" cx=".72" cy=".1" r=".85"><stop offset="0" stop-color="#3FD9B4" stop-opacity=".34"/><stop offset="1" stop-color="#3FD9B4" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#bmvitalsnavb)"/><rect width="40" height="40" rx="11.5" fill="url(#bmvitalsnava)"/><rect width="40" height="40" rx="11.5" fill="url(#bmvitalsnavh)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#8DF3D6" stroke-opacity=".42" stroke-width="1.1"/><defs><linearGradient id="bmvitalsnavg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#D6FFF3"/><stop offset="1" stop-color="#3FD9B4"/></linearGradient></defs><path d="M11.4 24.2a8.6 8.6 0 0 1 17.2 0" stroke="url(#bmvitalsnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="2.2" stroke-linecap="round"/><path d="M20 24.2l4.3-6.4" stroke="#D6FFF3" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="24.2" r="1.8" fill="#D6FFF3"/><path d="M10.4 30.8h4.3l1.7-2.9 2.1 5 1.9-2.1h8.8" stroke="url(#bmvitalsnavg)" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".9"/></svg></span>
+        <span class="pf-txt"><b>건강계기판</b><i>VITALS GAUGE</i></span>
+      </a>
+    </nav>
+    <div class="foot-bottom">
+      <a class="labs" href="https://pickteller.com/" target="_blank" rel="noopener">
+        <span class="labs-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="26" height="26" aria-hidden="true"><defs><linearGradient id="vghb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101B2E"/><stop offset="1" stop-color="#060A14"/></linearGradient><linearGradient id="vghg" gradientUnits="userSpaceOnUse" x1="6" y1="6" x2="34" y2="34"><stop offset="0" stop-color="#FFE3A8"/><stop offset="1" stop-color="#F0B95B"/></linearGradient></defs><rect width="40" height="40" rx="11.5" fill="url(#vghb)"/><rect x=".65" y=".65" width="38.7" height="38.7" rx="10.9" fill="none" stroke="#F2C879" stroke-opacity=".42" stroke-width="1.1"/><path d="M12 27.5l6.2-6.2 3.6 3.6L30 16.6" fill="none" stroke="url(#vghg)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="16.6" r="2.1" fill="#FFE3A8"/></svg>
+        </span>
+        <span class="labs-txt"><b>딸깍공방</b><i>작은 회사를 위한 계산 도구</i></span>
+      </a>
+      <p class="micro">© 2026 딸깍공방 · 건강계기판은 무료 기록 도구입니다. 진단·처방·치료를 하지 않습니다.</p>
+    </div>
+  </div>
+</footer>
+
+<nav class="tabbar" role="tablist" aria-label="화면 이동 (모바일)">
+  <button class="tb is-on" type="button" data-go="record" role="tab" aria-selected="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M8 8h8M8 12h5"/></svg><span>기록</span>
+  </button>
+  <button class="tb" type="button" data-go="trend" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-5 3 3 5-7"/></svg><span>추이</span>
+  </button>
+  <button class="tb" type="button" data-go="report" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h6M10 16h6"/></svg><span>기록지</span>
+  </button>
+  <button class="tb" type="button" data-go="settings" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg><span>설정</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="dlg" id="dlg">
+  <form method="dialog" class="dlg-in">
+    <h3 id="dlgTitle">알림</h3>
+    <div id="dlgBody"></div>
+    <div class="dlg-actions" id="dlgActions"></div>
+  </form>
+</dialog>
+
+<noscript><p style="padding:24px;text-align:center">기록을 하려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
+<script src="assets/app.js?v=20261216b" defer></script>
+</body>
+</html>

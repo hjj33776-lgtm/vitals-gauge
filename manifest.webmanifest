@@ -1,0 +1,25 @@
+{
+  "name": "건강계기판 — 혈압·혈당 기록 수첩",
+  "short_name": "건강계기판",
+  "description": "혈압·혈당·체중을 5초에 기록하고 7·30·90일 평균과 병원 제출용 A4 기록지를 만드는 무료 기록 도구. 기록은 이 기기 안에만 저장됩니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#EFF5F3",
+  "theme_color": "#07282C",
+  "categories": ["health", "medical", "lifestyle", "productivity"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "혈압 기록", "short_name": "혈압", "url": "./#record", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "병원 기록지", "short_name": "기록지", "url": "./#report", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
