@@ -174,6 +174,9 @@ svg{display:block}
 [hidden]{display:none!important}
 .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
 .tiny{font-size:.76rem;color:var(--faint);line-height:1.62;margin-top:8px}
+#voiceNote{font-size:.8rem;color:var(--muted);background:var(--field);border-radius:10px;padding:9px 11px}
+#voiceNote b{color:var(--ink-2)}
+.caution{background:var(--warn-soft);color:var(--ink-2);border-radius:10px;padding:9px 11px;margin-top:8px}
 .tiny b{color:var(--muted)}
 .eyebrow{
   display:inline-flex;align-items:center;gap:8px;
@@ -393,11 +396,11 @@ body.can-install .install-btn{display:grid}
   padding:4px 2px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px;
 }
 .icon-x{
-  width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  width:44px;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);
   display:grid;place-items:center;color:var(--muted);flex:none;
   transition:background var(--fast),color var(--fast),border-color var(--fast);
 }
-.icon-x svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-x svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .icon-x:hover{background:var(--field);color:var(--ink)}
 .icon-x.del:hover{background:var(--pulse-soft);color:var(--pulse-ink);border-color:color-mix(in srgb,var(--pulse) 30%,transparent)}
 
@@ -513,6 +516,10 @@ body.can-install .install-btn{display:grid}
 @media (max-width:620px){
   .livebadge{margin-left:0;width:100%;justify-content:center}
 }
+.safety{margin:10px 0 0;padding:11px 13px;border-radius:12px;background:var(--warn-soft);
+  border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);
+  color:var(--ink-2);font-size:.82rem;font-weight:650;line-height:1.55}
+.safety b{color:var(--warn)}
 .err{margin:10px 0 0;font-size:.82rem;font-weight:700;color:var(--pulse-ink);min-height:0}
 .err:empty{display:none}
 .save-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
@@ -548,10 +555,15 @@ body.can-install .install-btn{display:grid}
 .med-txt{display:flex;flex-direction:column;line-height:1.26}
 .med-txt b{font-size:.94rem}
 .med-txt i{font-style:normal;font-size:.74rem;color:var(--faint);margin-top:2px}
-.med-btn[aria-pressed="true"]{background:var(--sugar-soft);border-color:color-mix(in srgb,var(--ok) 34%,transparent);color:var(--ok)}
-.med-btn[aria-pressed="true"] .med-check{background:var(--ok);border-color:var(--ok)}
-.med-btn[aria-pressed="true"] .med-check svg{stroke:#fff}
-.med-btn[aria-pressed="true"] .med-txt i{color:color-mix(in srgb,var(--ok) 76%,var(--faint))}
+.med-btn[data-state="yes"]{background:var(--sugar-soft);border-color:color-mix(in srgb,var(--ok) 34%,transparent);color:var(--ok)}
+.med-btn[data-state="yes"] .med-check{background:var(--ok);border-color:var(--ok)}
+.med-btn[data-state="yes"] .med-check svg{stroke:#fff}
+.med-btn[data-state="yes"] .med-txt i{color:color-mix(in srgb,var(--ok) 76%,var(--faint))}
+.med-btn[data-state="no"]{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 30%,transparent);color:var(--warn)}
+.med-btn[data-state="no"] .med-check{border-color:var(--warn);background:var(--card)}
+.med-btn[data-state="no"] .med-check svg{stroke:var(--warn)}
+.med-btn[data-state="none"] .med-check svg{stroke:transparent}
+.med-hint{margin:8px 0 0}
 .mood-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .mood-row .f-label{margin:0}
 .chip.mood{min-height:42px;padding:8px 16px}
@@ -581,6 +593,10 @@ body.can-install .install-btn{display:grid}
 .log-kind.wt{background:var(--low-soft);color:var(--low)}
 .log-note{font-size:.72rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .log-acts{display:flex;gap:4px}
+.history-toggle{display:block;width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);
+  border-radius:11px;background:var(--card-2);color:var(--brand);text-decoration:none;font-size:.82rem}
+.history-toggle:hover{background:var(--field);text-decoration:none}
+.tl-body.history{margin-top:10px;max-height:320px;padding-top:2px;border-top:1px dashed var(--line)}
 .tl-empty{text-align:center;padding:20px 8px;color:var(--muted);font-size:.86rem;line-height:1.6}
 .tl-empty svg{width:44px;height:44px;margin:0 auto 10px;fill:none;stroke:var(--faint);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .badge-mini{display:inline-flex;font-size:.62rem;font-weight:800;letter-spacing:.02em;
@@ -682,7 +698,8 @@ body.can-install .install-btn{display:grid}
   background:var(--bg-2);border-radius:12px;padding:10px 10px 0;
   overflow:hidden;
 }
-.sheet-wrap .sheet{margin-bottom:10px}
+.sheet-box{position:relative;overflow:hidden;margin-bottom:10px}
+.sheet-wrap .sheet{margin-bottom:0}
 .sheet{
   width:793px;min-height:1122px;height:1122px;
   background:#fff;color:#101C1E;
@@ -710,24 +727,24 @@ body.can-install .install-btn{display:grid}
 .rp-h::after{content:"";flex:1;height:1px;background:#D5E2E1}
 .rp-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .rp-kpi{border:1px solid #DCE8E6;border-radius:7px;padding:7px 8px;background:#F7FBFA}
-.rp-kpi span{display:block;font-size:7.6px;font-weight:700;color:#6C878A;letter-spacing:.02em}
+.rp-kpi span{display:block;font-size:8.2px;font-weight:700;color:#6C878A;letter-spacing:.02em}
 .rp-kpi b{display:block;font-size:14px;letter-spacing:-.03em;color:#0B2327;line-height:1.25;font-variant-numeric:tabular-nums;margin-top:1px}
 .rp-kpi b small{font-size:7.4px;font-weight:600;color:#6C878A;letter-spacing:0}
-.rp-kpi i{display:block;font-style:normal;font-size:7px;color:#8AA3A5;margin-top:1px}
+.rp-kpi i{display:block;font-style:normal;font-size:7.4px;color:#8AA3A5;margin-top:1px}
 .rp-charts{display:grid;grid-template-columns:1fr;gap:8px;margin-top:2px}
 .rp-chart{border:1px solid #DCE8E6;border-radius:7px;padding:6px 8px 4px;background:#fff}
 .rp-chart h4{margin:0 0 2px;font-size:8.4px;font-weight:800;color:#0B3F41;letter-spacing:.01em}
 .rp-chart h4 span{font-weight:600;color:#6C878A;font-size:7.4px;margin-left:4px}
 .rp-chart svg{width:100%;height:auto;display:block}
-.rp-table{width:100%;border-collapse:collapse;font-size:8.3px;margin-top:2px}
-.rp-table th,.rp-table td{border:1px solid #DCE8E6;padding:3.1px 4px;text-align:center;font-variant-numeric:tabular-nums;line-height:1.25}
-.rp-table th{background:#F0F7F5;font-weight:800;color:#0B3F41;font-size:7.6px;letter-spacing:.01em}
-.rp-table td.d{text-align:center;font-weight:700;color:#13303A;white-space:nowrap;font-size:7.8px}
-.rp-table td.note{text-align:left;font-size:7.4px;color:#3B5559;max-width:132px;word-break:keep-all}
+.rp-table{width:100%;border-collapse:collapse;font-size:9.3px;margin-top:2px}
+.rp-table th,.rp-table td{border:1px solid #DCE8E6;padding:3.4px 4px;text-align:center;font-variant-numeric:tabular-nums;line-height:1.25}
+.rp-table th{background:#F0F7F5;font-weight:800;color:#0B3F41;font-size:8.4px;letter-spacing:.01em}
+.rp-table td.d{text-align:center;font-weight:700;color:#13303A;white-space:nowrap;font-size:8.8px}
+.rp-table td.note{text-align:left;font-size:8.4px;color:#3B5559;max-width:150px;word-break:keep-all}
 .rp-table .bp{font-weight:700}
 .rp-table .muted{color:#A7BAB9}
 .rp-table tr.alt td{background:#FAFDFC}
-.rp-table .medmark{letter-spacing:.06em;font-weight:700;color:#13303A;font-size:9.2px;white-space:nowrap}
+.rp-table .medmark{letter-spacing:.06em;font-weight:700;color:#13303A;font-size:9.6px;white-space:nowrap}
 .rp-foot{margin-top:auto;padding-top:9px;border-top:1px solid #DCE8E6;display:flex;justify-content:space-between;gap:12px;
   font-size:7px;color:#7C9296;line-height:1.45}
 .rp-foot b{color:#4A6468}
@@ -754,6 +771,7 @@ body.can-install .install-btn{display:grid}
   .rep-preview{padding:0;border:0;box-shadow:none;background:none;border-radius:0;overflow:visible}
   .rep-preview .cc-head{display:none}
   .sheet-wrap{background:none;padding:0;border-radius:0;overflow:visible;margin:0}
+  .sheet-box{height:auto!important;margin:0;overflow:visible}
   .sheet-wrap .sheet{margin:0}
   .sheet{
     transform:none!important;box-shadow:none!important;border-radius:0!important;
@@ -947,4 +965,5 @@ html.big .btn.big{min-height:62px;font-size:1.06rem}
 html.big .chip{min-height:46px}
 html.big .ts-v{font-size:1.2rem}
 html.big .log-v{font-size:1.16rem}
+html.big .icon-x{width:48px;height:48px}
 html.big .today-list .log-item{padding:13px}

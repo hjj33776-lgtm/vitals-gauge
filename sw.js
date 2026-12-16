@@ -1,11 +1,11 @@
 /* 건강계기판 서비스 워커 — 앱 껍데기를 기기에 저장해 오프라인에서도 열린다.
    기록은 localStorage에만 있고, 이 워커는 기록을 읽거나 보내지 않는다. */
-const CACHE = 'vitals-gauge-v2';
+const CACHE = 'vitals-gauge-v3';
 const ASSETS = [
   './',
   './index.html',
-  './assets/app.css?v=20261216b',
-  './assets/app.js?v=20261216b',
+  './assets/app.css?v=20261216c',
+  './assets/app.js?v=20261216c',
   './assets/favicon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
@@ -24,7 +24,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys
+        .filter(k => k !== CACHE && k.startsWith('vitals-gauge'))
+        .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

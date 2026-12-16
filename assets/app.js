@@ -86,7 +86,7 @@ function sanitize(p) {
   if (Array.isArray(p.logs)) {
     s.logs = p.logs.filter(l => l && typeof l === 'object' && l.id && l.ts && KIND_LABEL[l.kind])
       .map(l => {
-        const o = { id: String(l.id), ts: Number(l.ts), kind: l.kind };
+        const o = { id: /^[A-Za-z0-9_-]{4,40}$/.test(String(l.id)) ? String(l.id) : uid(), ts: Number(l.ts), kind: l.kind };
         if (l.kind === 'bp') {
           o.sys = Number(l.sys); o.dia = Number(l.dia);
           if (l.pulse) o.pulse = Number(l.pulse);
@@ -98,17 +98,22 @@ function sanitize(p) {
         if (l.note) o.note = String(l.note).slice(0, 200);
         return o;
       })
-      .filter(l => Number.isFinite(l.ts) && (l.kind === 'bp'
-        ? (Number.isFinite(l.sys) && Number.isFinite(l.dia))
-        : Number.isFinite(l.value)))
+      .filter(l => Number.isFinite(l.ts) && l.ts > 946684800000 && l.ts < Date.now() + 86400000
+        && (l.kind === 'bp'
+          ? (l.sys >= 60 && l.sys <= 260 && l.dia >= 30 && l.dia <= 160 && l.sys > l.dia
+             && (!l.pulse || (l.pulse >= 30 && l.pulse <= 220)))
+          : l.kind === 'glucose'
+            ? (l.value >= 20 && l.value <= 700)
+            : (l.value >= 20 && l.value <= 300)))
       .sort((a, b) => a.ts - b.ts);
   }
   if (p.days && typeof p.days === 'object') {
     Object.keys(p.days).forEach(k => {
       const d = p.days[k];
       if (!d || typeof d !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      const med = m => (m === true ? true : m === false ? false : null);
       s.days[k] = {
-        med: { m: !!(d.med && d.med.m), e: !!(d.med && d.med.e) },
+        med: { m: med(d.med && d.med.m), e: med(d.med && d.med.e) },
         mood: ['좋음', '보통', '나쁨'].includes(d.mood) ? d.mood : '',
         note: String(d.note || '').slice(0, 200)
       };
@@ -120,9 +125,10 @@ function persist() {
   try {
     localStorage.setItem(LS_KEY, JSON.stringify(state));
     storageOK = true;
+    return true;
   } catch (e) {
     storageOK = false;
-    toast('저장 공간이 부족해요. 백업 후 오래된 기록을 정리해 주세요.', null, 5200);
+    return false;
   }
 }
 
@@ -135,16 +141,38 @@ function bpBand(sys, dia) {
 }
 function gluBand(value, when) {
   if (!(value > 0)) return null;
-  const r = REF.glu[state.settings.glucoseRef];
-  const [lo, hi] = when === 'post' ? r.post : r.fasting;
+  const refKey = state.settings.glucoseRef;
+  const cfg = REF.glu[refKey];
+  const [lo, hi] = when === 'post' ? cfg.post : cfg.fasting;
+  // 당뇨 관리 공복 목표는 '80~130'이라 130도 목표 안. 나머지는 '미만' 기준.
+  const hiInclusive = refKey === 'diabetes' && when !== 'post';
   if (value < lo) return 'low';
-  if (value >= hi) return 'high';
+  if (hiInclusive ? value > hi : value >= hi) return 'high';
   return 'ok';
 }
 function bandText(band) {
   return band === 'ok' ? '참고 범위 안'
     : band === 'high' ? '참고 범위보다 높음'
       : band === 'low' ? '참고 범위보다 낮음' : '';
+}
+/** 너무 높거나 낮은 값에 대한 안전 안내(진단·처방 아님, 응급 대응 안내) */
+function safetyNote(kind, v) {
+  if (kind === 'bp') {
+    const { sys, dia } = v;
+    if (sys >= 180 || dia >= 120) {
+      return '매우 높게 나왔어요. 5분 쉬었다가 다시 재어 보고, 두통·가슴 통증·숨참·말이 어눌해지면 바로 119에 연락하세요.';
+    }
+    if (sys < 90 || dia < 60) {
+      return '많이 낮게 나왔어요. 어지럽거나 힘이 빠지면 눕고, 증상이 계속되면 의료진이나 119에 연락하세요.';
+    }
+    return '';
+  }
+  if (kind === 'glucose') {
+    if (v >= 250) return '매우 높게 나왔어요. 물을 마시고 다시 재어 보세요. 250 이상이 계속되면 의료진에게 알리세요.';
+    if (v < 70) return '70 미만이면 저혈당일 수 있어요. 학회 안내는 당분 15g을 먹고 15분 뒤 다시 재는 것입니다. 의식이 흐리면 119에 연락하세요.';
+    return '';
+  }
+  return '';
 }
 function bandTitle(kind, band) {
   if (kind === 'bp') {
@@ -403,7 +431,6 @@ function chart(o) {
         stroke-linecap="round" stroke-linejoin="round"
         ${s.dotted ? 'stroke-dasharray="4 4"' : `class="draw" data-len="1"`} opacity="${s.opacity || 1}"/>`;
     });
-    if (s.r === 0) { return; }
     pts.forEach((p, i) => {
       if (!p) return;
       out += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${s.r || 3.2}" fill="${s.color}"
@@ -474,10 +501,10 @@ function renderTodayStrip() {
   $('#tsGlucose').textContent = gl ? String(gl.value) : '—';
   $('#tsGlucoseTime').textContent = gl ? `${hhmm(gl.ts)} · ${gl.when === 'post' ? '식후' : '공복'}` : '아직 없어요';
   const d = state.days[k] || { med: {} };
-  const marks = [d.med && d.med.m ? '아침 ✓' : '아침 –', d.med && d.med.e ? '저녁 ✓' : '저녁 –'];
+  const mark = v => (v === true ? '✓' : v === false ? '✕' : '–');
   const el = $('#tsMed');
-  el.textContent = marks.join(' · ');
-  el.className = 'ts-v' + (d.med && d.med.m && d.med.e ? ' is-ok' : '');
+  el.textContent = `아침 ${mark(d.med && d.med.m)} · 저녁 ${mark(d.med && d.med.e)}`;
+  el.className = 'ts-v' + (d.med && d.med.m === true && d.med.e === true ? ' is-ok' : '');
 }
 
 function renderTodayList() {
@@ -513,6 +540,35 @@ function renderTodayList() {
        <div class="log-meta"><span class="log-kind wt">체중</span>${l.note ? `<span class="log-note">${esc(l.note)}</span>` : ''}</div>`);
   }).join('');
 }
+function renderHistory() {
+  const box = $('#historyBox');
+  if (!box || box.hidden) return;
+  const today = dkey(new Date());
+  const from = Date.now() - 30 * DAY;
+  const logs = state.logs.filter(l => dkey(new Date(l.ts)) !== today && l.ts >= from)
+    .sort((a, b) => b.ts - a.ts);
+  if (!logs.length) {
+    box.innerHTML = '<div class="tl-empty"><p>최근 30일 안에 지난 기록이 없어요.</p></div>';
+    return;
+  }
+  box.innerHTML = logs.map(l => {
+    const d = new Date(l.ts);
+    const tag = `<b>${d.getMonth() + 1}/${d.getDate()}</b><i>${hhmm(l.ts)}${l.kind === 'bp' ? ' ' + esc(l.slot) : l.kind === 'glucose' ? (l.when === 'post' ? ' 식후' : ' 공복') : ''}</i>`;
+    if (l.kind === 'bp') {
+      const b = bpBand(l.sys, l.dia);
+      return logItem(l, tag, `<div class="log-v">${l.sys} / ${l.dia}<span class="unit">mmHg</span>${l.pulse ? `<span class="unit">· ${l.pulse}회</span>` : ''}</div>
+        <div class="log-meta"><span class="log-kind">혈압</span>${b ? `<span class="badge-mini ${b === 'ok' ? '' : b}">${bandText(b)}</span>` : ''}</div>`);
+    }
+    if (l.kind === 'glucose') {
+      const b = gluBand(l.value, l.when);
+      return logItem(l, tag, `<div class="log-v">${l.value}<span class="unit">mg/dL</span></div>
+        <div class="log-meta"><span class="log-kind glu">혈당</span>${b ? `<span class="badge-mini ${b === 'ok' ? '' : b}">${bandText(b)}</span>` : ''}</div>`);
+    }
+    return logItem(l, tag, `<div class="log-v">${num1(l.value)}<span class="unit">kg</span></div>
+      <div class="log-meta"><span class="log-kind wt">체중</span></div>`);
+  }).join('');
+}
+
 function logItem(l, when, body) {
   return `<div class="log-item" data-id="${l.id}">
     <div class="log-when">${when}</div>
@@ -526,11 +582,20 @@ function logItem(l, when, body) {
   </div>`;
 }
 
+const MED_LABEL = { true: '먹었어요', false: '안 먹었어요', none: '기록 안 함' };
+function paintMed(btn, val) {
+  if (!btn) return;
+  const st = val === true ? 'yes' : val === false ? 'no' : 'none';
+  btn.dataset.state = st;
+  btn.setAttribute('aria-pressed', String(val === true));
+  const lab = btn.querySelector('[data-med-label]');
+  if (lab) lab.textContent = val === true ? '먹었어요' : val === false ? '안 먹었어요' : '기록 안 함';
+}
 function renderDayCard() {
   const k = dkey(new Date());
   const d = state.days[k] || {};
-  $('#medMorning').setAttribute('aria-pressed', String(!!(d.med && d.med.m)));
-  $('#medEvening').setAttribute('aria-pressed', String(!!(d.med && d.med.e)));
+  paintMed($('#medMorning'), d.med ? d.med.m : null);
+  paintMed($('#medEvening'), d.med ? d.med.e : null);
   $$('.chip.mood').forEach(c => c.classList.toggle('is-on', c.dataset.mood === d.mood));
   if ($('#dayNote').value !== (d.note || '')) $('#dayNote').value = d.note || '';
 }
@@ -593,8 +658,8 @@ function renderTrend() {
   screenChart($('#chartBp'), {
     xs, label: '혈압 추이 그래프',
     series: [
-      { name: '수축기', color: 'var(--pulse)', vals: sysVals, width: 2.6, maxGap: 3, r: period > 30 ? 0 : 3.2 },
-      { name: '이완기', color: '#2FB79B', vals: diaVals, width: 2.2, maxGap: 3, r: period > 30 ? 0 : 3 }
+      { name: '수축기', color: 'var(--pulse)', vals: sysVals, width: 2.6, maxGap: 3, r: period > 30 ? 2 : 3.2 },
+      { name: '이완기', color: '#2FB79B', vals: diaVals, width: 2.2, maxGap: 3, r: period > 30 ? 2 : 3 }
     ],
     refs: [{ y: REF.bpHome.sys, label: '135', color: 'var(--warn)' }, { y: REF.bpHome.dia, label: '85', color: 'var(--warn)' }],
     yMin: bpRange.yMin, yMax: bpRange.yMax, ticks: 4,
@@ -623,8 +688,8 @@ function renderTrend() {
   screenChart($('#chartGlucose'), {
     xs, label: '혈당 추이 그래프',
     series: [
-      { name: '공복', color: 'var(--sugar)', vals: fastVals, width: 2.6, maxGap: 4, r: period > 30 ? 0 : 3.2 },
-      { name: '식후 2시간', color: '#E0A03C', vals: postVals, width: 2.2, maxGap: 4, r: period > 30 ? 0 : 3 }
+      { name: '공복', color: 'var(--sugar)', vals: fastVals, width: 2.6, maxGap: 4, r: period > 30 ? 2 : 3.2 },
+      { name: '식후 2시간', color: '#E0A03C', vals: postVals, width: 2.2, maxGap: 4, r: period > 30 ? 2 : 3 }
     ],
     refs: [
       { y: ref.fasting[1], label: String(ref.fasting[1]), color: 'var(--warn)' },
@@ -682,10 +747,12 @@ function renderTrend() {
   const rows = [
     ['혈압 아침 평균', st.morning.sys ? `${Math.round(st.morning.sys)}/${Math.round(st.morning.dia)}` : '—',
       pv.morning.sys ? `${Math.round(pv.morning.sys)}/${Math.round(pv.morning.dia)}` : '—',
-      (st.morning.sys && pv.morning.sys) ? Math.round(st.morning.sys - pv.morning.sys) : null, 'mmHg'],
+      (st.morning.sys && pv.morning.sys)
+        ? `${Math.round(st.morning.sys - pv.morning.sys)}/${Math.round(st.morning.dia - pv.morning.dia)}` : null, 'mmHg'],
     ['혈압 저녁 평균', st.evening.sys ? `${Math.round(st.evening.sys)}/${Math.round(st.evening.dia)}` : '—',
       pv.evening.sys ? `${Math.round(pv.evening.sys)}/${Math.round(pv.evening.dia)}` : '—',
-      (st.evening.sys && pv.evening.sys) ? Math.round(st.evening.sys - pv.evening.sys) : null, 'mmHg'],
+      (st.evening.sys && pv.evening.sys)
+        ? `${Math.round(st.evening.sys - pv.evening.sys)}/${Math.round(st.evening.dia - pv.evening.dia)}` : null, 'mmHg'],
     ['공복 혈당 평균', st.fasting.v ? String(Math.round(st.fasting.v)) : '—',
       pv.fasting.v ? String(Math.round(pv.fasting.v)) : '—',
       (st.fasting.v && pv.fasting.v) ? Math.round(st.fasting.v - pv.fasting.v) : null, 'mg/dL'],
@@ -700,8 +767,17 @@ function renderTrend() {
   const hasPrev = pv.logs.length > 0;
   $('#cmpTable').innerHTML = hasPrev ? `<table>
     <thead><tr><th>항목</th><th>이번 ${period}일</th><th>지난 ${period}일</th><th>차이</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td>
-      <td class="num ${r[3] == null ? '' : (r[3] > 0 ? 'delta-up' : r[3] < 0 ? 'delta-down' : '')}">${r[3] == null ? '—' : `${r[3] > 0 ? '▲' : r[3] < 0 ? '▼' : ''} ${Math.abs(r[3])}${r[4] === '일' ? '일' : ''}`}</td></tr>`).join('')}</tbody></table>`
+    <tbody>${rows.map(r => {
+      let d = '—';
+      if (typeof r[3] === 'string') {
+        const [a, b] = r[3].split('/').map(Number);
+        const arrow = v => (v > 0 ? '▲' : v < 0 ? '▼' : '');
+        d = `${arrow(a)}${Math.abs(a)} / ${arrow(b)}${Math.abs(b)}`;
+      } else if (r[3] != null) {
+        d = `${r[3] > 0 ? '▲' : r[3] < 0 ? '▼' : ''} ${Math.abs(r[3])}${r[4] === '일' ? '일' : ''}`;
+      }
+      return `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${d}</td></tr>`;
+    }).join('')}</tbody></table>`
     : `<div class="cmp-empty">앞선 ${period}일 기록이 아직 없어 비교할 수 없어요. 며칠 더 적으면 지난 기간과 견줘 드려요.</div>`;
 }
 function stat(k, v, d, unit) {
@@ -746,7 +822,9 @@ function reportData() {
     };
     const gCell = arr => arr && arr.length ? String(Math.round(avg(arr.map(l => l.value)))) : '<span class="muted">—</span>';
     const wtCell = arr => arr && arr.length ? num1(avg(arr.map(l => l.value))) : '<span class="muted">—</span>';
-    const hasAny = day || dayInfo.note || (dayInfo.med && (dayInfo.med.m || dayInfo.med.e));
+    const medAny = dayInfo.med && (dayInfo.med.m === true || dayInfo.med.m === false
+      || dayInfo.med.e === true || dayInfo.med.e === false);
+    const hasAny = !!day || !!dayInfo.note || !!dayInfo.mood || !!medAny;
     if (!hasAny) { rows.push({ key, empty: true, d, dayInfo }); continue; }
     rows.push({
       key, d, dayInfo,
@@ -831,10 +909,10 @@ function renderReport() {
       ${kpi('혈압 측정', String(st.bpN), '회', `맥박 평균 ${st.pulse ? Math.round(st.pulse) : '—'}회`)}
       ${kpi('아침 평균', st.morning.sys ? `${Math.round(st.morning.sys)}/${Math.round(st.morning.dia)}` : '—', 'mmHg', `${st.morning.n}회 측정`)}
       ${kpi('저녁·자기 전 평균', st.evening.sys ? `${Math.round(st.evening.sys)}/${Math.round(st.evening.dia)}` : '—', 'mmHg', `${st.evening.n}회 측정`)}
-      ${kpi('혈압 전체 평균', st.all.sys ? `${Math.round(st.all.sys)}/${Math.round(st.all.dia)}` : '—', 'mmHg', `최고 ${(() => {
+      ${kpi('혈압 전체 평균', st.all.sys ? `${Math.round(st.all.sys)}/${Math.round(st.all.dia)}` : '—', 'mmHg', `최고 수축기 ${(() => {
         if (!st.bp.length) return '—';
         const mx = st.bp.reduce((a, b) => (b.sys > a.sys ? b : a));
-        return `${mx.sys}/${mx.dia}`;
+        return `${mx.sys} (${mx.dia})`;
       })()}`)}
       ${kpi('공복 혈당 평균', st.fasting.v ? String(Math.round(st.fasting.v)) : '—', 'mg/dL', `${st.fasting.n}회 · ${ref.label}`)}
       ${kpi('식후 2시간 평균', st.post.v ? String(Math.round(st.post.v)) : '—', 'mg/dL', `${st.post.n}회 측정`)}
@@ -844,10 +922,9 @@ function renderReport() {
 
   // 그래프용 데이터
   const span = Math.max(1, Math.ceil((to - from) / DAY));
-  const chartStep = Math.max(1, Math.ceil(span / 45));
   const xs = [];
   const dayMap = dayMapFrom(from, to);
-  for (let t = from; t <= to; t += chartStep * DAY) {
+  for (let t = from; t <= to; t += DAY) {
     const d = new Date(t);
     xs.push({ key: dkey(d), label: `${d.getMonth() + 1}/${d.getDate()}` });
   }
@@ -898,8 +975,9 @@ function renderReport() {
   const addRow = (r, idx) => {
     const tr = document.createElement('tr');
     if (idx % 2) tr.className = 'alt';
+    const mk = v => (v === true ? '●' : v === false ? '○' : '—');
     const med = r.dayInfo && r.dayInfo.med
-      ? `<span class="medmark">${r.dayInfo.med.m ? '●' : '○'}/${r.dayInfo.med.e ? '●' : '○'}</span>`
+      ? `<span class="medmark">${mk(r.dayInfo.med.m)}/${mk(r.dayInfo.med.e)}</span>`
       : '<span class="muted">—/—</span>';
     tr.innerHTML = `<td class="d">${dateLabel(r.d)}</td>
       <td>${r.am || '<span class="muted">—</span>'}</td>
@@ -964,8 +1042,9 @@ function renderReport() {
       </div>
       <div><b>복약 표시</b>
         <table><tr><th>표시</th><th>뜻</th></tr>
-          <tr><td>● / ○</td><td>먹음 / 안 먹음</td></tr>
-          <tr><td>아침 / 저녁</td><td>순서대로</td></tr></table>
+          <tr><td>●</td><td>먹음</td></tr>
+          <tr><td>○</td><td>안 먹음</td></tr>
+          <tr><td>—</td><td>기록 없음</td></tr></table>
       </div>
     </div>
     <div class="rp-disc"><b>이 기록지에 대해</b> — 건강계기판은 병원 진료를 대신하지 않는 <b>자가 기록·관리 보조 도구</b>입니다. 진단·처방·치료를 하지 않으며 어떤 수치도 병명으로 판정하지 않습니다. 참고 범위는 학회가 공개한 일반 기준을 옮긴 것이고, 개인의 목표 수치와 판단은 담당 의료진과 상담하세요. 이 기록은 기록자의 기기에서 직접 출력되었습니다.</div>
@@ -977,6 +1056,15 @@ function renderReport() {
     addTo(sheet, refBlock);
     wrap.appendChild(sheet);
   }
+
+  // 각 시트를 박스로 감싼다(축소해도 다음 시트가 겹치지 않게)
+  $$('.sheet', wrap).forEach(sh => {
+    if (sh.parentElement.classList.contains('sheet-box')) return;
+    const box = document.createElement('div');
+    box.className = 'sheet-box';
+    sh.parentNode.insertBefore(box, sh);
+    box.appendChild(sh);
+  });
 
   // 페이지 번호·푸터 내용
   const sheets = $$('.sheet', wrap);
@@ -1001,9 +1089,17 @@ function fitSheets() {
   const avail = wrap.clientWidth - 20;
   if (avail <= 0) return;
   const scale = Math.min(1, avail / 793);
-  const sheets = $$('.sheet', wrap);
-  sheets.forEach(s => { s.style.transform = `scale(${scale})`; });
-  wrap.style.height = `${sheets.length * (1122 * scale + 10)}px`;
+  const boxes = $$('.sheet-box', wrap);
+  boxes.forEach(b => {
+    const sh = b.querySelector('.sheet');
+    if (sh) sh.style.transform = `scale(${scale})`;
+    b.style.height = `${Math.round(1122 * scale)}px`;
+  });
+  if (boxes.length) {
+    const last = boxes[boxes.length - 1].getBoundingClientRect();
+    const top = wrap.getBoundingClientRect().top + parseFloat(getComputedStyle(wrap).paddingTop);
+    wrap.style.height = `${Math.ceil(last.bottom - top + 12)}px`;
+  }
   wrap.dataset.scale = String(scale);
 }
 function fmtDate(ts) {
@@ -1053,12 +1149,18 @@ function checkFuture(ts) {
 }
 
 function saveBp() {
-  const sys = parseInt($('#inSys').value, 10);
-  const dia = parseInt($('#inDia').value, 10);
-  const pulse = $('#inPulse').value.trim() ? parseInt($('#inPulse').value, 10) : null;
+  const sysRaw = $('#inSys').value.trim();
+  const diaRaw = $('#inDia').value.trim();
+  const pulseRaw = $('#inPulse').value.trim();
+  const sys = Number(sysRaw), dia = Number(diaRaw);
+  const pulse = pulseRaw ? Number(pulseRaw) : null;
   bad('#inSys', false); bad('#inDia', false);
-  if (!sys && !dia) { setErr('#bpErr', '수축기(위)와 이완기(아래) 숫자를 넣어 주세요.'); bad('#inSys', true); bad('#inDia', true); return; }
-  if (!Number.isFinite(sys) || !Number.isFinite(dia)) { setErr('#bpErr', '숫자만 넣어 주세요. (예: 128)'); bad('#inSys', true); bad('#inDia', true); return; }
+  if (!sysRaw && !diaRaw) { setErr('#bpErr', '수축기(위)와 이완기(아래) 숫자를 넣어 주세요.'); bad('#inSys', true); bad('#inDia', true); return; }
+  if (!/^\d{1,3}$/.test(sysRaw) || !/^\d{1,3}$/.test(diaRaw)) {
+    setErr('#bpErr', '숫자만 넣어 주세요. 소수점이나 글자는 넣을 수 없어요. (예: 128)');
+    bad('#inSys', true); bad('#inDia', true); return;
+  }
+  if (pulseRaw && !/^\d{1,3}$/.test(pulseRaw)) { setErr('#bpErr', '맥박은 숫자만 넣어 주세요. 모르면 비워 두셔도 돼요.'); return; }
   if (sys < 60 || sys > 260) { setErr('#bpErr', '수축기는 60~260 사이로 넣어 주세요. 혈압계에 나온 숫자를 그대로 적으면 돼요.'); bad('#inSys', true); return; }
   if (dia < 30 || dia > 160) { setErr('#bpErr', '이완기는 30~160 사이로 넣어 주세요.'); bad('#inDia', true); return; }
   if (sys <= dia) { setErr('#bpErr', '위 숫자(수축기)가 아래 숫자(이완기)보다 커야 해요. 순서를 바꿔 보세요.'); bad('#inSys', true); bad('#inDia', true); return; }
@@ -1069,24 +1171,29 @@ function saveBp() {
   const slot = $('.chip[data-slot].is-on')?.dataset.slot || slotForHour(new Date(ts).getHours());
   const rec = { id: editingId || uid(), ts, kind: 'bp', sys, dia, slot };
   if (pulse != null) rec.pulse = pulse;
-  commit(rec, '#bpErr');
+  if (!commit(rec, '#bpErr')) return;
   $('#inSys').value = ''; $('#inDia').value = ''; $('#inPulse').value = '';
   resetTime('#inBpDate', '#inBpTime');
+  slotTouched = false;
+  const nowSlot = slotForHour(new Date().getHours());
+  $$('.chip[data-slot]').forEach(c => c.classList.toggle('is-on', c.dataset.slot === nowSlot));
   updateBadges();
   toastSave(rec);
 }
 
 function saveGlucose() {
-  const v = parseInt($('#inGlucose').value, 10);
+  const raw = $('#inGlucose').value.trim();
+  const v = Number(raw);
   bad('#inGlucose', false);
-  if (!Number.isFinite(v)) { setErr('#gluErr', '혈당 숫자를 넣어 주세요. (예: 110)'); bad('#inGlucose', true); return; }
+  if (!raw) { setErr('#gluErr', '혈당 숫자를 넣어 주세요. (예: 110)'); bad('#inGlucose', true); return; }
+  if (!/^\d{1,3}$/.test(raw)) { setErr('#gluErr', '숫자만 넣어 주세요. 소수점이나 글자는 넣을 수 없어요.'); bad('#inGlucose', true); return; }
   if (v < 20 || v > 700) { setErr('#gluErr', '혈당은 20~700 사이로 넣어 주세요. 혈당계에 나온 숫자를 그대로 적으면 돼요.'); bad('#inGlucose', true); return; }
   const ts = readTime('#inGluDate', '#inGluTime');
   if (!ts) { setErr('#gluErr', '날짜와 시각을 넣어 주세요.'); return; }
   const fut = checkFuture(ts); if (fut) { setErr('#gluErr', fut); return; }
   const when = $('.chip[data-when].is-on')?.dataset.when || 'fasting';
   const rec = { id: editingId || uid(), ts, kind: 'glucose', value: v, when };
-  commit(rec, '#gluErr');
+  if (!commit(rec, '#gluErr')) return;
   $('#inGlucose').value = '';
   resetTime('#inGluDate', '#inGluTime');
   updateBadges();
@@ -1097,13 +1204,14 @@ function saveWeight() {
   const raw = $('#inWeight').value.trim().replace(',', '.');
   const v = Number(raw);
   bad('#inWeight', false);
-  if (!raw || !Number.isFinite(v)) { setErr('#wtErr', '체중 숫자를 넣어 주세요. (예: 62.5)'); bad('#inWeight', true); return; }
+  if (!raw) { setErr('#wtErr', '체중 숫자를 넣어 주세요. (예: 62.5)'); bad('#inWeight', true); return; }
+  if (!/^\d{1,3}(\.\d)?$/.test(raw)) { setErr('#wtErr', '체중은 숫자와 소수점 한 자리까지만 넣어 주세요. (예: 62.5)'); bad('#inWeight', true); return; }
   if (v < 20 || v > 300) { setErr('#wtErr', '체중은 20~300kg 사이로 넣어 주세요.'); bad('#inWeight', true); return; }
   const ts = readTime('#inWtDate', '#inWtTime');
   if (!ts) { setErr('#wtErr', '날짜와 시각을 넣어 주세요.'); return; }
   const fut = checkFuture(ts); if (fut) { setErr('#wtErr', fut); return; }
   const rec = { id: editingId || uid(), ts, kind: 'weight', value: Math.round(v * 10) / 10 };
-  commit(rec, '#wtErr');
+  if (!commit(rec, '#wtErr')) return;
   $('#inWeight').value = '';
   resetTime('#inWtDate', '#inWtTime');
   toastSave(rec);
@@ -1111,6 +1219,7 @@ function saveWeight() {
 
 function commit(rec, errSel) {
   setErr(errSel, '');
+  const before = JSON.parse(JSON.stringify({ logs: state.logs, days: state.days }));
   if (editingId) {
     const i = state.logs.findIndex(l => l.id === editingId);
     const prev = i >= 0 ? { ...state.logs[i] } : null;
@@ -1124,8 +1233,20 @@ function commit(rec, errSel) {
     state.logs.sort((a, b) => a.ts - b.ts);
     undo = { type: 'add', id: rec.id };
   }
-  persist();
+  if (!persist()) {
+    // 저장 실패 → 화면 상태를 되돌리고 입력값을 남긴다
+    state.logs = before.logs;
+    state.days = before.days;
+    undo = null;
+    editingId = null;
+    exitEditMode();
+    renderAll();
+    setErr(errSel, '저장하지 못했어요. 브라우저 저장 공간이 가득 찼을 수 있어요. 설정에서 JSON 백업 후 오래된 기록을 정리해 주세요.');
+    toast('저장하지 못했어요. 기록은 그대로 남아 있어요.', null, 6000);
+    return false;
+  }
   renderAll();
+  return true;
 }
 
 function toastSave(rec) {
@@ -1245,15 +1366,24 @@ function switchKind(kind) {
 }
 
 function updateBadges() {
-  const sys = parseInt($('#inSys').value, 10), dia = parseInt($('#inDia').value, 10);
+  const sysRaw = $('#inSys').value.trim(), diaRaw = $('#inDia').value.trim();
+  const sys = sysRaw ? Number(sysRaw) : NaN, dia = diaRaw ? Number(diaRaw) : NaN;
   const b = bpBand(sys, dia);
   const el = $('#bpBadge');
   el.className = 'livebadge' + (b ? ' ' + b : '');
   el.textContent = b ? `${bandText(b)} (가정혈압 ${REF.bpHome.sys}/${REF.bpHome.dia} 기준)`
     : '값을 넣으면 참고 범위와 비교해 드려요';
   el.title = bandTitle('bp');
+  const warn = $('#bpSafety');
+  if (warn) {
+    const msg = Number.isFinite(sys) && Number.isFinite(dia) && sys > 0 && dia > 0
+      ? safetyNote('bp', { sys, dia }) : '';
+    warn.textContent = msg;
+    warn.hidden = !msg;
+  }
 
-  const gv = parseInt($('#inGlucose').value, 10);
+  const gvRaw = $('#inGlucose').value.trim();
+  const gv = gvRaw ? Number(gvRaw) : NaN;
   const when = $('.chip[data-when].is-on')?.dataset.when || 'fasting';
   const gb = gluBand(gv, when);
   const ge = $('#gluBadge');
@@ -1261,6 +1391,12 @@ function updateBadges() {
   ge.textContent = gb ? `${bandText(gb)} (${REF.glu[state.settings.glucoseRef].label})`
     : '값을 넣으면 참고 범위와 비교해 드려요';
   ge.title = bandTitle('glucose');
+  const gw = $('#gluSafety');
+  if (gw) {
+    const msg = Number.isFinite(gv) && gv > 0 ? safetyNote('glucose', gv) : '';
+    gw.textContent = msg;
+    gw.hidden = !msg;
+  }
 }
 
 /* ── 12. 토스트·모달 ─────────────────────────────────────── */
@@ -1316,6 +1452,17 @@ function csvString() {
       day.med && day.med.m ? 'O' : '', day.med && day.med.e ? 'O' : '',
       day.mood || '', day.note || l.note || ''
     ].map(q).join(','));
+  });
+  // 측정 없이 복약·컨디션·특이사항만 있는 날도 한 줄로 남긴다
+  const logDays = new Set(sorted.map(l => dkey(new Date(l.ts))));
+  Object.keys(state.days).sort().forEach(k => {
+    if (logDays.has(k)) return;
+    const d = state.days[k];
+    if (!(d.note || d.mood || d.med.m === true || d.med.m === false || d.med.e === true || d.med.e === false)) return;
+    lines.push([k, '', '복약·메모', '', '', '', '', '', '',
+      d.med.m === true ? 'O' : d.med.m === false ? 'X' : '',
+      d.med.e === true ? 'O' : d.med.e === false ? 'X' : '',
+      d.mood || '', d.note || ''].map(q).join(','));
   });
   return '\ufeff' + lines.join('\r\n') + '\r\n';
 }
@@ -1463,11 +1610,27 @@ function initPWA() {
   });
   const swEl = $('#swState');
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').then(() => {
-      if (swEl) swEl.textContent = '오프라인 저장 준비 완료 · 인터넷이 없어도 열립니다.';
-    }).catch(() => {
-      if (swEl) swEl.textContent = '이 브라우저에서는 오프라인 저장을 쓸 수 없어요.';
-    });
+    navigator.serviceWorker.register('sw.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then(async () => {
+        let ready = false;
+        try {
+          const names = await caches.keys();
+          const mine = names.filter(n => n.startsWith('vitals-gauge'));
+          for (const n of mine) {
+            const c = await caches.open(n);
+            if ((await c.keys()).length >= 5) { ready = true; break; }
+          }
+        } catch (e) { ready = false; }
+        if (swEl) {
+          swEl.textContent = ready
+            ? '오프라인 저장 준비 완료 · 인터넷이 없어도 열립니다.'
+            : '오프라인 저장을 준비하는 중이에요. 잠시 뒤 새로고침해 주세요.';
+        }
+      })
+      .catch(() => {
+        if (swEl) swEl.textContent = '이 브라우저에서는 오프라인 저장을 쓸 수 없어요.';
+      });
   } else if (swEl) {
     swEl.textContent = '오프라인 저장은 웹 주소로 열었을 때 동작해요.';
   }
@@ -1517,6 +1680,7 @@ function countUp(el, to, opts = {}) {
 function renderAll() {
   renderTodayStrip();
   renderTodayList();
+  renderHistory();
   renderDayCard();
   tip();
   if (currentView === 'trend') renderTrend();
@@ -1563,13 +1727,8 @@ function bind() {
 
   // 입력 실시간 배지
   ['#inSys', '#inDia', '#inGlucose'].forEach(sel => {
-    const el = $(sel);
-    el.addEventListener('input', () => { el.value = el.value.replace(/[^\d]/g, ''); updateBadges(); });
+    $(sel).addEventListener('input', updateBadges);
   });
-  $('#inWeight').addEventListener('input', e => {
-    e.target.value = e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
-  });
-  $('#inPulse').addEventListener('input', e => { e.target.value = e.target.value.replace(/[^\d]/g, ''); });
 
   // 시간 바꾸면 슬롯 자동
   ['#inBpTime', '#inGluTime'].forEach(sel => $(sel)?.addEventListener('change', refreshTimeKo));
@@ -1594,25 +1753,36 @@ function bind() {
     });
   });
 
-  // 목록: 수정/삭제
-  $('#todayList').addEventListener('click', e => {
+  // 목록: 수정/삭제 (오늘 + 지난 기록)
+  const listClick = e => {
     const ed = e.target.closest('[data-edit]');
     const dl = e.target.closest('[data-del]');
     if (ed) editLog(ed.dataset.edit);
     if (dl) delLog(dl.dataset.del);
+  };
+  $('#todayList').addEventListener('click', listClick);
+  $('#historyBox').addEventListener('click', listClick);
+  $('#historyToggle').addEventListener('click', () => {
+    const box = $('#historyBox');
+    const open = box.hidden;
+    box.hidden = !open;
+    $('#historyToggle').setAttribute('aria-expanded', String(open));
+    $('#historyToggle').textContent = open ? '지난 기록 접기' : '지난 기록 보기 (최근 30일)';
+    if (open) renderHistory();
   });
 
   // 복약·컨디션·메모
   const day = () => {
     const k = dkey(new Date());
-    if (!state.days[k]) state.days[k] = { med: { m: false, e: false }, mood: '', note: '' };
+    if (!state.days[k]) state.days[k] = { med: { m: null, e: null }, mood: '', note: '' };
     return state.days[k];
   };
+  const cycle = v => (v === true ? false : v === false ? null : true);
   $('#medMorning').addEventListener('click', () => {
-    const d = day(); d.med.m = !d.med.m; persist(); renderTodayStrip(); renderDayCard(); flashSaved();
+    const d = day(); d.med.m = cycle(d.med.m); persist(); renderTodayStrip(); renderDayCard(); flashSaved();
   });
   $('#medEvening').addEventListener('click', () => {
-    const d = day(); d.med.e = !d.med.e; persist(); renderTodayStrip(); renderDayCard(); flashSaved();
+    const d = day(); d.med.e = cycle(d.med.e); persist(); renderTodayStrip(); renderDayCard(); flashSaved();
   });
   $$('.chip.mood').forEach(c => c.addEventListener('click', () => {
     const d = day(); d.mood = d.mood === c.dataset.mood ? '' : c.dataset.mood;
@@ -1638,6 +1808,8 @@ function bind() {
     state.settings.theme = next; persist(); applySettings(); renderSettings();
     toast(next === 'auto' ? '기기 설정에 맞췄어요' : next === 'light' ? '밝게 보기' : '어둡게 보기');
   });
+  $('#setBig').setAttribute('aria-label', '큰 글씨');
+  $('#setVoice').setAttribute('aria-label', '말로 입력');
   $('#setBig').addEventListener('click', () => {
     state.settings.big = !state.settings.big; persist(); applySettings(); renderSettings();
   });
@@ -1655,18 +1827,49 @@ function bind() {
   }));
 
   // 이름/생년
+  let nameGuard = null;
+  const syncProfileInputs = (key, skip) => {
+    $$(key === 'name' ? '#setName,#repName' : '#setBirth,#repBirth')
+      .forEach(x => { if (x !== skip) x.value = state.profile[key]; });
+    if (currentView === 'report') renderReport();
+  };
   [['#setName', 'name'], ['#setBirth', 'birth'], ['#repName', 'name'], ['#repBirth', 'birth']].forEach(([sel, key]) => {
     $(sel).addEventListener('input', e => {
+      if (key === 'name' && nameGuard === null) nameGuard = state.profile.name || '';
       state.profile[key] = e.target.value.slice(0, key === 'birth' ? 4 : 20);
       persist();
-      $$(key === 'name' ? '#setName,#repName' : '#setBirth,#repBirth').forEach(x => { if (x !== e.target) x.value = state.profile[key]; });
-      if (currentView === 'report') renderReport();
+      syncProfileInputs(key, e.target);
+    });
+    $(sel).addEventListener('change', async e => {
+      if (key !== 'name' || nameGuard === null) return;
+      const before = nameGuard;
+      nameGuard = null;
+      const after = state.profile.name || '';
+      if (before && after && before !== after && state.logs.length) {
+        const yes = await confirmDialog('이름을 바꿀까요?',
+          `<p>지금까지 쌓인 기록 <b>${state.logs.length}건</b>도 새 이름으로 함께 계산돼요.</p>
+           <p style="margin-top:8px">다른 사람 기록이라면 이름을 바꾸지 말고, 이 기기나 브라우저를 따로 써 주세요.</p>`,
+          '바꾸기', 'primary');
+        if (!yes) {
+          state.profile.name = before;
+          persist();
+          syncProfileInputs('name', null);
+          toast('이름을 그대로 두었어요');
+        }
+      }
     });
   });
 
   // 내보내기
   $('#printBtn').addEventListener('click', () => {
-    if (!state.logs.length) { toast('기록이 없어 기록지를 만들 수 없어요. 먼저 혈압을 기록해 주세요.'); return; }
+    const hasDays = Object.keys(state.days).some(k => {
+      const d = state.days[k];
+      return d.note || d.mood || d.med.m !== null || d.med.e !== null;
+    });
+    if (!state.logs.length && !hasDays) {
+      toast('기록이 없어 기록지를 만들 수 없어요. 먼저 혈압을 기록해 주세요.');
+      return;
+    }
     renderReport();
     setTimeout(() => window.print(), 120);
   });
@@ -1717,6 +1920,27 @@ function bind() {
     }, 160);
   });
   window.addEventListener('beforeprint', () => { if (currentView === 'report') fitSheets(); });
+  setInterval(checkDayChange, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDayChange(); });
+  window.addEventListener('storage', e => {
+    if (e.key !== LS_KEY) return;
+    state = load();
+    applySettings();
+    renderAll();
+    if (currentView === 'settings') renderSettings();
+    toast('다른 창에서 기록이 바뀌어 새로 불러왔어요');
+  });
+}
+
+let lastDayKey = dkey(new Date());
+function checkDayChange() {
+  const k = dkey(new Date());
+  if (k === lastDayKey) return;
+  lastDayKey = k;
+  ['#inBpDate', '#inGluDate', '#inWtDate'].forEach(x => { const el = $(x); if (el && !el.dataset.touched) el.value = k; });
+  ['#inBpTime', '#inGluTime', '#inWtTime'].forEach(x => { const el = $(x); if (el) el.value = hhmm(Date.now()); });
+  refreshTimeKo();
+  renderAll();
 }
 
 function flashSaved() {
