@@ -957,15 +957,20 @@ function renderReport() {
     <div class="rp-charts">
       <div class="rp-chart"><h4>혈압 <span>수축기·이완기 (mmHg) · 점선 135/85 가정혈압 참고</span></h4>
         ${chart({ xs, series: [{ name: '수축기', color: '#C9412F', vals: bpSeries, width: 2, r: 2.2, maxGap: 4, dotStroke: 'none' }, { name: '이완기', color: '#0E7E67', vals: bpSeries2, width: 1.7, r: 2, maxGap: 4, dotStroke: 'none' }], refs: [{ y: 135, label: '135', color: '#C08A3E' }, { y: 85, label: '85', color: '#C08A3E' }],
-          yMin: autoRange([...bpSeries, ...bpSeries2], 60, 170).yMin, yMax: autoRange([...bpSeries, ...bpSeries2], 60, 170).yMax, ticks: 4, w: 700, h: 150, padL: 36, padB: 16, xTicks: 7, animate: false, label: '혈압 추이', empty: '기간 내 혈압 기록 없음' })}</div>
+          yMin: autoRange([...bpSeries, ...bpSeries2], 72, 168).yMin, yMax: autoRange([...bpSeries, ...bpSeries2], 72, 168).yMax, ticks: 4, w: 700, h: 140, padL: 36, padB: 15, xTicks: 7, animate: false, label: '혈압 추이', empty: '기간 내 혈압 기록 없음' })}</div>
       <div class="rp-chart"><h4>혈당 <span>mg/dL · 공복 / 식후 2시간 · 점선 ${ref.fasting[1]} / ${ref.post[1]}</span></h4>
         ${chart({ xs, series: [{ name: '공복', color: '#0E7E67', vals: gSeries, width: 2, r: 2.2, maxGap: 5, dotStroke: 'none' }, { name: '식후', color: '#C08A3E', vals: gSeries2, width: 1.7, r: 2, maxGap: 5, dotStroke: 'none' }], refs: [{ y: ref.fasting[1], label: String(ref.fasting[1]), color: '#C08A3E' }, { y: ref.post[1], label: String(ref.post[1]), color: '#C08A3E' }],
-          yMin: autoRange([...gSeries, ...gSeries2], 60, 200).yMin, yMax: autoRange([...gSeries, ...gSeries2], 60, 200).yMax, ticks: 4, w: 700, h: 126, padL: 36, padB: 16, xTicks: 7, animate: false, label: '혈당 추이', empty: '기간 내 혈당 기록 없음' })}</div>
+          yMin: autoRange([...gSeries, ...gSeries2], 84, 196).yMin, yMax: autoRange([...gSeries, ...gSeries2], 84, 196).yMax, ticks: 4, w: 700, h: 116, padL: 36, padB: 15, xTicks: 7, animate: false, label: '혈당 추이', empty: '기간 내 혈당 기록 없음' })}</div>
     </div>`;
   addTo(sheet, charts);
 
+  const filled = rows.filter(r => !r.empty);
   const tableWrap = document.createElement('div');
   tableWrap.style.marginTop = '4px';
+  const tableCap = document.createElement('div');
+  tableCap.className = 'rp-h';
+  tableCap.textContent = `일별 기록 (측정·복약·메모가 있는 날만 · ${filled.length}일)`;
+  addTo(sheet, tableCap);
   const table = newTable();
   tableWrap.appendChild(table);
   addTo(sheet, tableWrap);
@@ -1008,8 +1013,15 @@ function renderReport() {
   }
 
   let rowIdx = 0;
-  const overflow = () => sheet.scrollHeight > sheet.clientHeight + 1;
-  rows.forEach(r => {
+  const overflow = (sh = sheet) => {
+    const foot = sh.querySelector('.rp-foot');
+    if (!foot) return sh.scrollHeight > sh.clientHeight + 1;
+    const sr = sh.getBoundingClientRect();
+    const fb = foot.getBoundingClientRect().bottom - sr.top;
+    const padB = parseFloat(getComputedStyle(sh).paddingBottom) || 0;
+    return fb > sh.clientHeight - padB + 1;
+  };
+  filled.forEach(r => {
     const tr = addRow(r, rowIdx++);
     tbody.appendChild(tr);
     if (overflow()) {
@@ -1050,12 +1062,42 @@ function renderReport() {
     <div class="rp-disc"><b>이 기록지에 대해</b> — 건강계기판은 병원 진료를 대신하지 않는 <b>자가 기록·관리 보조 도구</b>입니다. 진단·처방·치료를 하지 않으며 어떤 수치도 병명으로 판정하지 않습니다. 참고 범위는 학회가 공개한 일반 기준을 옮긴 것이고, 개인의 목표 수치와 판단은 담당 의료진과 상담하세요. 이 기록은 기록자의 기기에서 직접 출력되었습니다.</div>
     <div class="rp-src">출처 · 대한고혈압학회 2026년 제6판 고혈압 진료지침 · 대한당뇨병학회 2025 당뇨병 진료지침 · 질병관리청 국가건강정보포털 (확인 2026-12-16) · 표는 최근 ${tableDays}일, 평균·그래프는 ${repPeriod}일 기준</div>`;
   addTo(sheet, refBlock);
-  if (overflow() && rows.length) {
+  if (overflow() && filled.length) {
     sheet.removeChild(refBlock);
     sheet = mk(true);
     addTo(sheet, refBlock);
     wrap.appendChild(sheet);
   }
+
+  // 마지막 안전장치: 넘치는 쪽의 마지막 행을 다음 장 맨 위로 옮긴다
+  const shs = $$('.sheet', wrap);
+  for (let i = 0; i < shs.length - 1; i++) {
+    let guard = 0;
+    while (overflow(shs[i]) && guard++ < 60) {
+      const tb = shs[i].querySelector('.rp-table tbody');
+      if (!tb || !tb.rows.length) break;
+      const row = tb.rows[tb.rows.length - 1];
+      let nextBody = shs[i + 1].querySelector('.rp-table tbody');
+      if (!nextBody) {
+        const tw = document.createElement('div');
+        const t2 = newTable();
+        tw.appendChild(t2);
+        addTo(shs[i + 1], tw);
+        nextBody = t2.querySelector('tbody');
+      }
+      nextBody.insertBefore(row, nextBody.rows[0] || null);
+    }
+  }
+  // 빈 표(행 0개)는 지운다
+  shs.forEach(sh => {
+    const tb = sh.querySelector('.rp-table tbody');
+    if (tb && tb.rows.length === 0) {
+      const t = sh.querySelector('.rp-table');
+      const cap = t && t.previousElementSibling;
+      if (cap && cap.classList.contains('rp-h')) cap.remove();
+      if (t) t.remove();
+    }
+  });
 
   // 각 시트를 박스로 감싼다(축소해도 다음 시트가 겹치지 않게)
   $$('.sheet', wrap).forEach(sh => {

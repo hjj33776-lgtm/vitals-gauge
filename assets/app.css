@@ -723,10 +723,10 @@ body.can-install .install-btn{display:grid}
 .rp-doc span{display:block;font-size:8.6px;color:#5C7679;margin-top:2px;font-variant-numeric:tabular-nums}
 .rp-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:9px 0 12px;font-size:9px;color:#3B5559}
 .rp-meta b{color:#0B2327}
-.rp-h{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.02em;color:#0B3F41;margin:12px 0 6px}
+.rp-h{display:flex;align-items:center;gap:7px;font-size:9.6px;font-weight:800;letter-spacing:.02em;color:#0B3F41;margin:9px 0 5px}
 .rp-h::after{content:"";flex:1;height:1px;background:#D5E2E1}
-.rp-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.rp-kpi{border:1px solid #DCE8E6;border-radius:7px;padding:7px 8px;background:#F7FBFA}
+.rp-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.rp-kpi{border:1px solid #DCE8E6;border-radius:7px;padding:6px 7px;background:#F7FBFA}
 .rp-kpi span{display:block;font-size:8.2px;font-weight:700;color:#6C878A;letter-spacing:.02em}
 .rp-kpi b{display:block;font-size:14px;letter-spacing:-.03em;color:#0B2327;line-height:1.25;font-variant-numeric:tabular-nums;margin-top:1px}
 .rp-kpi b small{font-size:7.4px;font-weight:600;color:#6C878A;letter-spacing:0}
@@ -748,15 +748,15 @@ body.can-install .install-btn{display:grid}
 .rp-foot{margin-top:auto;padding-top:9px;border-top:1px solid #DCE8E6;display:flex;justify-content:space-between;gap:12px;
   font-size:7px;color:#7C9296;line-height:1.45}
 .rp-foot b{color:#4A6468}
-.rp-ref{display:flex;gap:14px;font-size:8px;color:#3B5559;line-height:1.5}
+.rp-ref{display:flex;gap:12px;font-size:7.6px;color:#3B5559;line-height:1.45}
 .rp-ref div{flex:1}
 .rp-ref table{width:100%;border-collapse:collapse;font-size:7.6px;margin-top:3px}
-.rp-ref th,.rp-ref td{border:1px solid #DCE8E6;padding:2.2px 4px;text-align:center}
+.rp-ref th,.rp-ref td{border:1px solid #DCE8E6;padding:1.7px 4px;text-align:center}
 .rp-ref th{background:#F0F7F5;font-weight:800;color:#0B3F41}
 .rp-ref td:first-child,.rp-ref th:first-child{text-align:left}
-.rp-disc{margin-top:7px;border:1px solid #E4D9CE;background:#FCF7F1;border-radius:6px;padding:6px 8px;font-size:7.4px;color:#6B4A2C;line-height:1.5}
+.rp-disc{margin-top:6px;border:1px solid #E4D9CE;background:#FCF7F1;border-radius:6px;padding:5px 8px;font-size:7.2px;color:#6B4A2C;line-height:1.45}
 .rp-disc b{color:#7A3F12}
-.rp-src{margin-top:5px;font-size:6.8px;color:#8AA3A5;line-height:1.5}
+.rp-src{margin-top:4px;font-size:6.6px;color:#8AA3A5;line-height:1.45}
 .rp-empty{padding:24px;text-align:center;font-size:11px;color:#8AA3A5}
 
 /* 인쇄 */
