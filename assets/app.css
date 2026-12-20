@@ -848,7 +848,8 @@ body.can-install .install-btn{display:grid}
 .labs-txt i{display:block;font-style:normal;font-size:.66rem;color:#88B0AC;letter-spacing:.02em;margin-top:1px}
 .foot .micro{font-size:.68rem;color:#7FA5A2;line-height:1.6}
 
-/* 패밀리 바 18종(17개 도구 + 허브) */
+/* 패밀리 바 19종(18개 도구 + 허브) */
+.pf-family>.pf-tool:last-child:nth-child(odd){grid-column:1/-1!important;justify-content:center!important}
 .pf-family{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
   margin:0;
