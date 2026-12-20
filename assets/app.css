@@ -848,7 +848,7 @@ body.can-install .install-btn{display:grid}
 .labs-txt i{display:block;font-style:normal;font-size:.66rem;color:#88B0AC;letter-spacing:.02em;margin-top:1px}
 .foot .micro{font-size:.68rem;color:#7FA5A2;line-height:1.6}
 
-/* 패밀리 바 15종 */
+/* 패밀리 바 18종(17개 도구 + 허브) */
 .pf-family{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
   margin:0;
@@ -869,9 +869,8 @@ body.can-install .install-btn{display:grid}
 .pf-txt i{font-style:normal;font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;color:#8FB5B1;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .pf-tool.is-here .pf-txt i{color:#7CF0CB}
-@media (min-width:640px){.pf-family{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media (min-width:1000px){.pf-family{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}}
-@media (max-width:420px){.pf-family>.pf-tool:last-child:nth-child(odd){grid-column:1/-1!important}}
+@media (min-width:640px){.pf-family{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1000px){.pf-family{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}}
 @media (max-width:420px){
   .pf-family{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hide-sm{display:none}
