@@ -979,3 +979,9 @@ html.big .today-list .log-item{padding:13px}
 .sheet.ultra .rp-table th:last-child,
 .sheet.ultra .rp-table td:last-child{display:none}
 .sheet.ultra .rp-table td{padding:1.6px 3px;font-size:7.7px}
+
+
+/* ── 패밀리 바 20칩(19개 도구 + 허브) ── */
+@media (max-width:767px){.pf-family{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:768px){.pf-family{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1000px){.pf-family{grid-template-columns:repeat(5,minmax(0,1fr))}}
